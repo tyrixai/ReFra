@@ -216,6 +216,8 @@ class GalleryApp : Application(), SingletonSketch.Factory, Configuration.Provide
             AppLog.init(this@GalleryApp)
             CrashCapture.install()
         }
+        /* PELLICULE 2026-11-25 : journal, gestionnaire de crash, Trace et StrictMode Pellicule */
+        fr.tyrix.pellicule.debug.PelliculeDemarrage.initialiser(this@GalleryApp)
         appScope.launch {
             Settings.Misc.getDeveloperModeFlow(this@GalleryApp).collectLatest {
                 AppLog.setEnabled(it)

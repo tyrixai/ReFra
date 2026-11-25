@@ -76,14 +76,8 @@ fun CrashReportPrompt() {
                     entry?.let {
                         clipboard.setText(AnnotatedString(LogExporter.entryText(it)))
                     }
-                    val title =
-                        "[BUG] Crash: ${entry?.message?.take(50) ?: "uncaught exception"}"
-                    uriHandler.openUri(
-                        LogExporter.issueUrl(
-                            title,
-                            LogExporter.issueBody(context, entry)
-                        )
-                    )
+                    /* PELLICULE 2026-11-25 : partage des journaux Pellicule au lieu d'ouvrir un ticket GitHub amont */
+                    fr.tyrix.pellicule.debug.ExportJournaux.partager(context)
                 }
             }) {
                 Text(stringResource(R.string.dev_action_report))

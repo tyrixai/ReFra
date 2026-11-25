@@ -226,10 +226,12 @@ fun SettingsAppHeader(
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
+                        /* PELLICULE 2026-11-25 : 7 appuis sur la version → écran Diagnostic */
                         modifier = Modifier
                             .graphicsLayer {
                                 translationX = 6.0f
                             }
+                            .then(fr.tyrix.pellicule.diagnostic.rememberSeptAppuisDiagnostic())
                             .holdToUnlock(
                                 enabled = developerModeEnabled,
                                 onUnlocked = onDeveloperUnlocked,

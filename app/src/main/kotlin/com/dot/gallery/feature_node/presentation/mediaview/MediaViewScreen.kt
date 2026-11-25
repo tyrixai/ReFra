@@ -946,6 +946,12 @@ fun <T : Media> MediaViewScreen(
         }
 
         LaunchedEffect(currentMedia?.id) {
+            /* PELLICULE 2026-11-25 : trace de l'ouverture (ou du passage) à un média dans la visionneuse */
+            currentMedia?.let { mediaAffiche ->
+                fr.tyrix.pellicule.debug.Trace.etape("VISIONNEUSE") {
+                    "média affiché id=${mediaAffiche.id} type=${mediaAffiche.mimeType}"
+                }
+            }
             currentMedia?.id?.let(onCurrentMediaChange)
             ensureMetadataAvailable(currentMedia, metadataState.value)
         }

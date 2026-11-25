@@ -1,0 +1,63 @@
+/*
+ * ============================================================
+ * Fichier   : PelliculeDemarrage.kt
+ * Projet    : Pellicule (fork de IacobIonut01/Gallery)
+ * Rôle      : Point d'entrée unique de Pellicule au démarrage (journal, crash, Trace, StrictMode)
+ * Auteur    : Tyrix
+ * Créé le   : 2026-11-25
+ * Histo     :
+ *   - 2026-11-25 v001 : création
+ * ============================================================
+ */
+
+package fr.tyrix.pellicule.debug
+
+import android.app.Application
+import android.os.Build
+import android.os.StrictMode
+import com.dot.gallery.BuildConfig
+
+/**
+ * Appelé une seule fois depuis GalleryApp.onCreate (une ligne ajoutée dans le code amont),
+ * pour que tout l'ajout Pellicule soit branché à un seul endroit.
+ */
+object PelliculeDemarrage {
+
+    const val TAG = "DEMARRAGE"
+
+    fun initialiser(application: Application) {
+        JournalPersistant.initialiser(application)
+        Trace.definirModeDebogage(ReglagesDebogage.lireModeDebogage(application))
+        GestionnaireCrash.installer(application)
+        if (BuildConfig.DEBUG) {
+            activerStrictMode()
+        }
+        Trace.etape(TAG) {
+            "Pellicule ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) build ${BuildConfig.PELLICULE_DATE_BUILD}" +
+                " - ${Build.MANUFACTURER} ${Build.MODEL} SDK ${Build.VERSION.SDK_INT}" +
+                " - mode débogage ${Trace.estModeDebogage}"
+        }
+    }
+
+    /**
+     * B7 : StrictMode (debug uniquement) signale dans Logcat les accès disque/réseau sur le
+     * thread UI et les fuites (Closeable non fermés, etc.). penaltyLog = on journalise sans planter.
+     * Filtre Logcat : `tag:StrictMode`.
+     */
+    private fun activerStrictMode() {
+        StrictMode.setThreadPolicy(
+            StrictMode.ThreadPolicy.Builder()
+                .detectAll()
+                .penaltyLog()
+                .build()
+        )
+        StrictMode.setVmPolicy(
+            StrictMode.VmPolicy.Builder()
+                .detectAll()
+                .penaltyLog()
+                .build()
+        )
+    }
+}
+
+/* §==========§ FIN PelliculeDemarrage.kt §==========§ */

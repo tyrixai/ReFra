@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
+import java.time.LocalDate
 import java.util.Properties
 
 plugins {
@@ -101,6 +102,13 @@ val pelliculeBashExecutable: String =
             ).firstOrNull { cheminCandidat -> File(cheminCandidat).isFile }
             ?: "bash"
     }
+/* PELLICULE 2026-11-25 : date de build (YYYY-MM-DD) exposée dans BuildConfig.PELLICULE_DATE_BUILD.
+   Une ValueSource est réévaluée à chaque build malgré le cache de configuration
+   (une simple LocalDate.now() resterait figée au jour de création du cache). */
+abstract class PelliculeDateBuildSource : ValueSource<String, ValueSourceParameters.None> {
+    override fun obtain(): String = LocalDate.now().toString()
+}
+val pelliculeDateBuild: String = providers.of(PelliculeDateBuildSource::class.java) {}.get()
 val nativeTasksByAbi = nativeAbiTaskSuffixes.mapValues { (abi, suffix) ->
     nativeStacks.map { (stack, scriptName, outputName) ->
         val script = rootProject.file("scripts/native/$scriptName")
@@ -187,6 +195,8 @@ android {
             .replace("\\", "\\\\")
             .replace("\"", "\\\"")
         buildConfigField("String", "CARTO_BASEMAP_KEY", "\"$escapedCartoBasemapKey\"")
+        /* PELLICULE 2026-11-25 : date de build affichée dans l'écran Diagnostic */
+        buildConfigField("String", "PELLICULE_DATE_BUILD", "\"$pelliculeDateBuild\"")
 
         externalNativeBuild {
             cmake {

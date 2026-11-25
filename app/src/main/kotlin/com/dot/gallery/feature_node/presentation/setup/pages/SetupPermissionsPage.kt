@@ -70,7 +70,16 @@ fun SetupPermissionsPage(
     var mediaAccess by remember { mutableStateOf(context.mediaAccessState()) }
     val mediaPermissions = rememberMultiplePermissionsState(
         permissions = Constants.PERMISSIONS,
-        onPermissionsResult = { mediaAccess = context.mediaAccessState() }
+        onPermissionsResult = { resultats ->
+            /* PELLICULE 2026-11-25 : trace des permissions refusées par l'utilisateur */
+            val refusees = resultats.filterValues { accordee -> !accordee }.keys
+            if (refusees.isNotEmpty()) {
+                fr.tyrix.pellicule.debug.Trace.alerte("PERMISSIONS") {
+                    "permission(s) refusée(s) : ${refusees.joinToString { nom -> nom.substringAfterLast('.') }}"
+                }
+            }
+            mediaAccess = context.mediaAccessState()
+        }
     )
     val coreGranted = mediaAccess != MediaAccessState.NONE
     var locationGranted by remember {

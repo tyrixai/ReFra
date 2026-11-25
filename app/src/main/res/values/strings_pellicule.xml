@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ ============================================================
+ Fichier   : strings_pellicule.xml
+ Projet    : Pellicule (fork de IacobIonut01/Gallery)
+ Rôle      : Textes des écrans ajoutés par Pellicule (français uniquement, non traduits)
+ Auteur    : Tyrix
+ Créé le   : 2026-11-25
+ Histo     :
+   - 2026-11-25 v001 : création
+ ============================================================
+-->
+<resources>
+    <string name="pellicule_diag_titre" translatable="false">Diagnostic</string>
+    <string name="pellicule_diag_retour" translatable="false">Retour</string>
+    <string name="pellicule_diag_chargement" translatable="false">Collecte des informations…</string>
+
+    <string name="pellicule_diag_section_appli" translatable="false">Application</string>
+    <string name="pellicule_diag_version" translatable="false">Version</string>
+    <string name="pellicule_diag_version_code" translatable="false">versionCode</string>
+    <string name="pellicule_diag_date_build" translatable="false">Date de build</string>
+    <string name="pellicule_diag_application_id" translatable="false">applicationId</string>
+    <string name="pellicule_diag_type_build" translatable="false">Type de build</string>
+
+    <string name="pellicule_diag_section_bibliotheque" translatable="false">Bibliothèque</string>
+    <string name="pellicule_diag_nb_medias" translatable="false">Médias indexés (MediaStore)</string>
+    <string name="pellicule_diag_nb_albums" translatable="false">Albums</string>
+    <string name="pellicule_diag_inconnu" translatable="false">inconnu (permission absente)</string>
+
+    <string name="pellicule_diag_section_permissions" translatable="false">Permissions</string>
+    <string name="pellicule_diag_accordee" translatable="false">accordée</string>
+    <string name="pellicule_diag_refusee" translatable="false">refusée</string>
+
+    <string name="pellicule_diag_section_journaux" translatable="false">Journaux</string>
+    <string name="pellicule_diag_dernier_crash" translatable="false">Dernier crash</string>
+    <string name="pellicule_diag_aucun_crash" translatable="false">aucun</string>
+    <string name="pellicule_diag_taille_logs" translatable="false">Taille du dossier logs</string>
+    <string name="pellicule_diag_nb_fichiers" translatable="false">Fichiers Pellicule</string>
+
+    <string name="pellicule_diag_mode_debogage" translatable="false">Mode débogage</string>
+    <string name="pellicule_diag_mode_debogage_resume" translatable="false">Active les traces Pellicule (Logcat + fichier) dans un build release</string>
+    <string name="pellicule_diag_trace_toujours_debug" translatable="false">Traces toujours actives dans un build debug</string>
+    <string name="pellicule_diag_exporter" translatable="false">Exporter les journaux</string>
+    <string name="pellicule_diag_vider" translatable="false">Vider les journaux</string>
+    <string name="pellicule_diag_aucun_journal" translatable="false">Aucun journal à exporter</string>
+    <string name="pellicule_diag_journaux_vides" translatable="false">%1$d fichier(s) Pellicule supprimé(s)</string>
+
+    <string name="pellicule_diag_encore_appuis" translatable="false">Encore %1$d appui(s) pour le diagnostic</string>
+</resources>
+<!-- §==========§ FIN strings_pellicule.xml §==========§ -->

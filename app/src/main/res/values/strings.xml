@@ -1,5 +1,6 @@
 <resources>
-    <string name="app_name">Pellicule</string>
+    <!-- PELLICULE 2026-11-25 : nom propre non traduit (surchargé en « Pellicule DEBUG » par src/debug) -->
+    <string name="app_name" translatable="false">Pellicule</string>
     <string name="app_name_gallery">Gallery</string>
     <string name="smart_scan_notification_channel">Smart Scan</string>
     <string name="smart_scan_notification_title">Scanning media</string>
