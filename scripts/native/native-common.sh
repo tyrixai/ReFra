@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 
 native_sha256() {
+    # PELLICULE 2026-11-25 : empreinte calculée sur stdin. Sous Windows (Git Bash), sha256sum
+    # préfixe le résultat d'un antislash quand le chemin du fichier en contient, d'où un faux échec.
     if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum "$1" | awk '{print $1}'
+        sha256sum < "$1" | awk '{print $1}'
     else
-        shasum -a 256 "$1" | awk '{print $1}'
+        shasum -a 256 < "$1" | awk '{print $1}'
     fi
 }
 
@@ -79,7 +81,16 @@ native_prepare_source() {
             echo "ERROR: SHA-256 mismatch for $key: expected $expected_sha, got $actual_sha" >&2
             exit 1
         fi
-        tar -xzf "$archive" --strip-components=1 -C "$destination"
+        # PELLICULE 2026-11-25 : sous Windows (Git Bash), GNU tar lit "C:..." comme une machine
+        # distante "C" ; --force-local le force à traiter le chemin comme un fichier local.
+        case "$(uname -s)" in
+            MINGW*|MSYS*|CYGWIN*)
+                tar --force-local -xzf "$archive" --strip-components=1 -C "$destination"
+                ;;
+            *)
+                tar -xzf "$archive" --strip-components=1 -C "$destination"
+                ;;
+        esac
     fi
 
     if [ ! -e "$destination/$sentinel" ]; then
@@ -100,5 +111,11 @@ native_set_reproducible_env() {
     work_real="$(cd "$WORK" && pwd -P)"
     ndk_real="$(cd "$NDK_DIR" && pwd -P)"
     NATIVE_REPRO_FLAGS="-ffile-prefix-map=$WORK=/usr/src/refra-native -ffile-prefix-map=$work_real=/usr/src/refra-native -ffile-prefix-map=$NDK_DIR=/opt/android-ndk -ffile-prefix-map=$ndk_real=/opt/android-ndk"
+    # PELLICULE 2026-11-25 : sous Windows (Git Bash), la conversion automatique des chemins MSYS
+    # casse ces options "chemin=chemin" (clang reçoit "C;C:\Program Files\Git\..."). Elles ne
+    # servent qu'à la reproductibilité bit à bit : on les retire pour les builds locaux Windows.
+    case "$(uname -s)" in
+        MINGW*|MSYS*|CYGWIN*) NATIVE_REPRO_FLAGS="" ;;
+    esac
     export NATIVE_REPRO_FLAGS
 }

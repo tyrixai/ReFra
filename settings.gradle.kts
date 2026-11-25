@@ -20,7 +20,8 @@ dependencyResolutionManagement {
         mavenLocal()
     }
 }
-rootProject.name = "Gallery"
+/* PELLICULE 2026-11-25 : nom du projet Gradle */
+rootProject.name = "Pellicule"
 include(":app")
 include(":baselineprofile")
 include(":libs:gesture")

@@ -53,6 +53,11 @@ if [ -z "$NDK_CLANG" ] || [ ! -x "$NDK_CLANG" ]; then
     echo "ERROR: NDK clang not found under $NDK_DIR" >&2
     exit 1
 fi
+# PELLICULE 2026-11-25 : sous Windows, Git Bash trouve "clang" mais CMake exige le vrai nom
+# de fichier "clang.exe" pour CMAKE_ASM_COMPILER ("is not a full path to an existing compiler").
+if [ -f "$NDK_CLANG.exe" ]; then
+    NDK_CLANG="$NDK_CLANG.exe"
+fi
 
 CMAKE_BIN="$SDK/cmake/$CMAKE_VERSION/bin/cmake"
 NINJA_BIN="$SDK/cmake/$CMAKE_VERSION/bin/ninja"

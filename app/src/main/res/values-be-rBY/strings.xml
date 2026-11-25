@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ReFra</string>
+    <string name="app_name">Pellicule</string>
     <string name="app_name_gallery">Gallery</string>
     <string name="change_app_name">App name</string>
     <string name="change_app_name_summary">Change the app name shown on your launcher</string>
@@ -57,7 +57,7 @@
     <string name="open_externally">Open externally</string>
     <string name="no_map_app">No app available to show the location</string>
     <string name="app_dev">by %s</string>
-    <string name="app_dev_name">IacobIonut01</string>
+    <string name="app_dev_name">Tyrix</string>
     <string name="donate">Donate</string>
     <string name="github">Github</string>
     <string name="donate_button_cd">Donate Button</string>
@@ -439,7 +439,7 @@
     <string name="vault_notification_channel_name">Vault Operations</string>
     <string name="vault_notification_channel_description">Progress of encryption / decryption tasks</string>
     <string name="decrypt_vault">Decrypt Vault</string>
-    <string name="restore_vault_summary">The current vault and its content will be decrypted and restored.\nThis action will make your content accessible again in the ReFra.</string>
+    <string name="restore_vault_summary">The current vault and its content will be decrypted and restored.\nThis action will make your content accessible again in the Pellicule.</string>
     <string name="restore_vault_title">Confirm Decryption?</string>
     <string name="yes">Yes</string>
     <string name="vault_deletion_title">Confirm Deletion?</string>
@@ -932,7 +932,7 @@
     <string name="backup_encrypt_header">Encryption</string>
     <string name="backup_restore_header">Choose what to restore</string>
     <string name="backup_restore">Restore</string>
-    <string name="backup_made_with_version">Created with ReFra %1$s</string>
+    <string name="backup_made_with_version">Created with Pellicule %1$s</string>
     <string name="backup_empty">This backup doesn\'t contain any restorable data.</string>
     <string name="backup_items_count">%1$d items</string>
     <string name="backup_pick_file_prompt">Choose a backup file to restore from.</string>
@@ -1432,7 +1432,7 @@
     <string name="setup_media_access_limited">Выбраныя фота і відэа</string>
     <string name="setup_permission_not_granted">Не дазволена</string>
     <string name="setup_permission_optional_not_granted">Неабавязкова · Не дазволена</string>
-    <string name="setup_reason_media_location_optional"><![CDATA[Неабавязкова. Дазваляе ReFra счытваць даныя GPS, убудаваныя ў фота і відэа, для Карты і звестак пра месцазнаходжанне. Галерэя будзе працаваць, нават калі вы прапусціце гэты крок.]]></string>
+    <string name="setup_reason_media_location_optional"><![CDATA[Неабавязкова. Дазваляе Pellicule счытваць даныя GPS, убудаваныя ў фота і відэа, для Карты і звестак пра месцазнаходжанне. Галерэя будзе працаваць, нават калі вы прапусціце гэты крок.]]></string>
     <string name="smart_scan_notification_channel">Разумнае сканаванне</string>
     <string name="smart_scan_notification_title">Сканаванне носьбітаў</string>
     <string name="smart_scan_notification_stage_progress">%1$s · %2$d з %3$d · %4$d%% у цэлым</string>
@@ -1451,7 +1451,7 @@
     <string name="album_delete_confirm_summary">Усе элементы ў гэтым альбоме будуць выдалены назаўсёды. Гэта нельга адмяніць.</string>
     <string name="map_appearance_header">Карта</string>
     <string name="map_appearance_title">Знешні выгляд карты</string>
-    <string name="map_appearance_description">Выберыце, ці будуць карты адпавядаць вонкавым выглядзе ReFra або заўсёды выкарыстоўваць яркія або цёмныя колеры карты.</string>
+    <string name="map_appearance_description">Выберыце, ці будуць карты адпавядаць вонкавым выглядзе Pellicule або заўсёды выкарыстоўваць яркія або цёмныя колеры карты.</string>
     <string name="map_appearance_system">Сачыце за знешнім выглядам праграмы</string>
     <string name="map_appearance_light">Святло</string>
     <string name="map_appearance_dark">Цёмны</string>
@@ -1542,7 +1542,7 @@
     <string name="disable_smoothing_summary">Паказвайце выразныя квадратныя пікселі пры маштабаванні замест размытага згладжанага малюнка</string>
     <string name="disable_smoothing_description">Калі ўключана, выявы малююцца з маштабаваннем бліжэйшых суседзяў, так што павелічэнне піксельнага малюнка захоўвае чыстыя, выразныя пікселі, а не размывае іх. Пакіньце яго выключаным для плыўнага маштабавання фатаграфій.</string>
     <string name="remove_metadata">Выдаліць метададзеныя</string>
-    <string name="remove_metadata_warning">Арыгінальны файл будзе заменены толькі пасля праверкі дэзінфікаванай версіі без страт. Калі замена не атрымоўваецца, ReFra аднаўляе арыгінал.</string>
+    <string name="remove_metadata_warning">Арыгінальны файл будзе заменены толькі пасля праверкі дэзінфікаванай версіі без страт. Калі замена не атрымоўваецца, Pellicule аднаўляе арыгінал.</string>
     <string name="metadata_mode_location">Толькі месцазнаходжанне</string>
     <string name="metadata_mode_location_description">Выдаляе каардынаты, вышыню, назвы месцаў, напрамкі і пазнакі часу GPS.</string>
     <string name="metadata_mode_privacy">Звязана з прыватнасцю</string>
@@ -1889,7 +1889,7 @@
     <string name="cloud_net_wifi_blank_summary">Няма сеткі — пераключэнне адключана</string>
     <string name="cloud_net_wifi_pick_none">Не ўстаноўлена</string>
     <string name="change_app_logo">Лагатып праграмы</string>
-    <string name="change_app_logo_summary">Пераключэнне паміж ReFra і класічным значком праграмы запуску галерэі</string>
+    <string name="change_app_logo_summary">Пераключэнне паміж Pellicule і класічным значком праграмы запуску галерэі</string>
     <string name="app_logo_description">Выберыце значок праграмы запуску, які выкарыстоўваецца на галоўным экране і ў скрыні праграм. Праграма перазапусціцца, каб прымяніць змены.</string>
     <string name="setup_step_progress">Крок %1$d з %2$d</string>
     <string name="setup_continue">Працягнуць</string>
@@ -1897,12 +1897,12 @@
     <string name="setup_grant_permissions">Даць дазволы</string>
     <string name="setup_welcome_subtitle">Ваша прыватная галерэя на прыладзе</string>
     <string name="setup_permissions_title">Дазволы</string>
-    <string name="setup_permissions_subtitle">ReFra выкарыстоўвае толькі тое, што яму трэба, каб паказваць і кіраваць вашым мультымедыя. Дакраніцеся да дазволу, каб даведацца, чаму.</string>
+    <string name="setup_permissions_subtitle">Pellicule выкарыстоўвае толькі тое, што яму трэба, каб паказваць і кіраваць вашым мультымедыя. Дакраніцеся да дазволу, каб даведацца, чаму.</string>
     <string name="setup_permission_used_for">Выкарыстоўваецца для:</string>
     <string name="permission_local_network_title">Прамы доступ да лакальнай сеткі</string>
-    <string name="setup_reason_local_network">Дадаткова. Давайце гэта толькі тады, калі ReFra падключаецца непасрэдна да сервера ў вашай бягучай сетцы.</string>
+    <string name="setup_reason_local_network">Дадаткова. Давайце гэта толькі тады, калі Pellicule падключаецца непасрэдна да сервера ў вашай бягучай сетцы.</string>
     <string name="local_network_permission_dialog_title">Дазволіць прамы доступ да лакальнай сеткі?</string>
-    <string name="local_network_permission_dialog_message">Гэты сервер вырашае прыладу ў вашай бягучай лакальнай сетцы. Android патрабуецца дазвол, перш чым ReFra можа падключыцца да яго напрамую.</string>
+    <string name="local_network_permission_dialog_message">Гэты сервер вырашае прыладу ў вашай бягучай лакальнай сетцы. Android патрабуецца дазвол, перш чым Pellicule можа падключыцца да яго напрамую.</string>
     <string name="local_network_permission_not_now">Не цяпер</string>
     <string name="setup_reason_read_images"><![CDATA[Адлюстраванне вашых фатаграфій у часовай шкале, альбомах і праглядзе. Без гэтага галерэя застаецца пустой.]]></string>
     <string name="setup_reason_read_videos"><![CDATA[Паказ і прайграванне вашых відэа ў часовай шкале, альбомах і праглядзе.]]></string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ReFra</string>
+    <string name="app_name">Pellicule</string>
     <string name="app_name_gallery">Gallery</string>
     <string name="change_app_name">App name</string>
     <string name="change_app_name_summary">Change the app name shown on your launcher</string>
@@ -57,7 +57,7 @@
     <string name="open_externally">Open externally</string>
     <string name="no_map_app">No app available to show the location</string>
     <string name="app_dev">od %s</string>
-    <string name="app_dev_name">IacobIonut01</string>
+    <string name="app_dev_name">Tyrix</string>
     <string name="donate">Přispět</string>
     <string name="github">GitHub</string>
     <string name="donate_button_cd">Tlačítko přispění</string>
@@ -932,7 +932,7 @@
     <string name="backup_encrypt_header">Encryption</string>
     <string name="backup_restore_header">Choose what to restore</string>
     <string name="backup_restore">Restore</string>
-    <string name="backup_made_with_version">Created with ReFra %1$s</string>
+    <string name="backup_made_with_version">Created with Pellicule %1$s</string>
     <string name="backup_empty">This backup doesn\'t contain any restorable data.</string>
     <string name="backup_items_count">%1$d items</string>
     <string name="backup_pick_file_prompt">Choose a backup file to restore from.</string>
@@ -1432,7 +1432,7 @@
     <string name="setup_media_access_limited">Vybrané fotky a videa</string>
     <string name="setup_permission_not_granted">Nepovoleno</string>
     <string name="setup_permission_optional_not_granted">Volitelné · Nepovoleno</string>
-    <string name="setup_reason_media_location_optional"><![CDATA[Volitelné. Umožňuje aplikaci ReFra číst data GPS vložená ve fotkách a videích pro Mapu a podrobnosti o poloze. Galerie bude fungovat, i když tento krok přeskočíte.]]></string>
+    <string name="setup_reason_media_location_optional"><![CDATA[Volitelné. Umožňuje aplikaci Pellicule číst data GPS vložená ve fotkách a videích pro Mapu a podrobnosti o poloze. Galerie bude fungovat, i když tento krok přeskočíte.]]></string>
     <string name="smart_scan_notification_channel">Smart Scan</string>
     <string name="smart_scan_notification_title">Skenování médií</string>
     <string name="smart_scan_notification_stage_progress">%1$s · %2$d z %3$d · %4$d %% celkově</string>
@@ -1451,7 +1451,7 @@
     <string name="album_delete_confirm_summary">Všechny položky v tomto albu budou trvale smazány. Toto nelze vrátit zpět.</string>
     <string name="map_appearance_header">Mapa</string>
     <string name="map_appearance_title">Vzhled mapy</string>
-    <string name="map_appearance_description">Vyberte si, zda mapy odpovídají vzhledu ReFra nebo vždy používají světlé nebo tmavé barvy mapy.</string>
+    <string name="map_appearance_description">Vyberte si, zda mapy odpovídají vzhledu Pellicule nebo vždy používají světlé nebo tmavé barvy mapy.</string>
     <string name="map_appearance_system">Sledujte vzhled aplikace</string>
     <string name="map_appearance_light">Světlo</string>
     <string name="map_appearance_dark">Tmavý</string>
@@ -1542,7 +1542,7 @@
     <string name="disable_smoothing_summary">Při zoomování zobrazujte ostré čtvercové pixely namísto rozmazaného a vyhlazeného obrazu</string>
     <string name="disable_smoothing_description">Když je tato možnost povolena, obrázky se kreslí s měřítkem nejbližšího souseda, takže přiblížení na pixel art zachová čisté a ostré pixely, místo aby je rozmazalo. Pro plynulé škálování fotografií jej nechte vypnuté.</string>
     <string name="remove_metadata">Odstraňte metadata</string>
-    <string name="remove_metadata_warning">Původní soubor bude nahrazen pouze po ověření bezeztrátové dezinfikované verze. Pokud se výměna nezdaří, ReFra obnoví originál.</string>
+    <string name="remove_metadata_warning">Původní soubor bude nahrazen pouze po ověření bezeztrátové dezinfikované verze. Pokud se výměna nezdaří, Pellicule obnoví originál.</string>
     <string name="metadata_mode_location">Pouze umístění</string>
     <string name="metadata_mode_location_description">Odstraní souřadnice, nadmořskou výšku, názvy míst, směry a časová razítka GPS.</string>
     <string name="metadata_mode_privacy">Týká se soukromí</string>
@@ -1889,7 +1889,7 @@
     <string name="cloud_net_wifi_blank_summary">Žádná síť – přepínání zakázáno</string>
     <string name="cloud_net_wifi_pick_none">Nenastaveno</string>
     <string name="change_app_logo">Logo aplikace</string>
-    <string name="change_app_logo_summary">Přepínejte mezi ikonou spouštěče ReFra a klasickou galerií</string>
+    <string name="change_app_logo_summary">Přepínejte mezi ikonou spouštěče Pellicule a klasickou galerií</string>
     <string name="app_logo_description">Vyberte ikonu spouštěče použitou na domovské obrazovce a v zásuvce aplikace. Aplikace se restartuje, aby se změna uplatnila.</string>
     <string name="setup_step_progress">Krok %1$d z %2$d</string>
     <string name="setup_continue">Pokračovat</string>
@@ -1897,12 +1897,12 @@
     <string name="setup_grant_permissions">Udělení oprávnění</string>
     <string name="setup_welcome_subtitle">Vaše soukromá galerie v zařízení</string>
     <string name="setup_permissions_title">Oprávnění</string>
-    <string name="setup_permissions_subtitle">ReFra používá pouze to, co potřebuje k zobrazení a správě vašich médií. Klepnutím na oprávnění zjistíte proč.</string>
+    <string name="setup_permissions_subtitle">Pellicule používá pouze to, co potřebuje k zobrazení a správě vašich médií. Klepnutím na oprávnění zjistíte proč.</string>
     <string name="setup_permission_used_for">Používá se pro:</string>
     <string name="permission_local_network_title">Přímý přístup k místní síti</string>
-    <string name="setup_reason_local_network">Volitelné. Udělte to pouze tehdy, když se ReFra připojí přímo k serveru ve vaší aktuální síti.</string>
+    <string name="setup_reason_local_network">Volitelné. Udělte to pouze tehdy, když se Pellicule připojí přímo k serveru ve vaší aktuální síti.</string>
     <string name="local_network_permission_dialog_title">Povolit přímý přístup k místní síti?</string>
-    <string name="local_network_permission_dialog_message">Tento server se překládá na zařízení ve vaší aktuální místní síti. Android vyžaduje povolení, než se k němu ReFra může připojit přímo.</string>
+    <string name="local_network_permission_dialog_message">Tento server se překládá na zařízení ve vaší aktuální místní síti. Android vyžaduje povolení, než se k němu Pellicule může připojit přímo.</string>
     <string name="local_network_permission_not_now">Teď ne</string>
     <string name="setup_reason_read_images"><![CDATA[Zobrazení vašich fotografií na časové ose, albech a prohlížeči. Bez toho zůstane galerie prázdná.]]></string>
     <string name="setup_reason_read_videos"><![CDATA[Zobrazení a přehrávání vašich videí na časové ose, albech a prohlížeči.]]></string>

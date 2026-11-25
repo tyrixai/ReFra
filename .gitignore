@@ -36,3 +36,6 @@ ml-models/src/main/assets/arcface.onnx
 
 /scripts/native/sources/
 /testing
+
+# PELLICULE 2026-11-25 : journaux des scripts BAT
+/BAT/LOGS/
