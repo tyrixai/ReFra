@@ -142,6 +142,7 @@ Vérification automatique : `BAT\00_VERIFIER_PREREQUIS.bat`.
 | `05_MAJ_BASELINE_LINT.bat` | régénère `app/lint-baseline.xml` (après une fusion amont) |
 | `06_CREER_KEYSTORE.bat` | crée **une fois** le keystore de signature release |
 | `07_BUILD_RELEASE.bat` | APK release signé + vérification de la signature |
+| `08_OUVRIR_ANDROID_STUDIO.bat` | ouvre le projet dans Android Studio avec l'environnement Pellicule (Git Bash, `ANDROID_HOME`) — fermer Android Studio avant, sinon l'instance ouverte garde son ancien environnement |
 | `09_ARRETER_GRADLE.bat` | arrête les daemons Gradle |
 
 Journaux des scripts : `BAT\LOGS\` (ignoré par git). Variante par défaut : `arm64-v8a` sans modèles IA embarqués
@@ -271,7 +272,7 @@ git merge 5.3.0
 Racine du projet : `C:\Users\tyrix2026001\AndroidStudioProjects\PELLICULE\PELLICULE_2026_11_25_001\`
 (liste à jour : `git diff --name-status 5.2.2 HEAD`)
 
-### Créés (33)
+### Créés (35)
 
 - `BAT/00_VERIFIER_PREREQUIS.bat`
 - `BAT/00_VERIFIER_PREREQUIS.ps1`
@@ -289,6 +290,8 @@ Racine du projet : `C:\Users\tyrix2026001\AndroidStudioProjects\PELLICULE\PELLIC
 - `BAT/06_CREER_KEYSTORE.ps1`
 - `BAT/07_BUILD_RELEASE.bat`
 - `BAT/07_BUILD_RELEASE.ps1`
+- `BAT/08_OUVRIR_ANDROID_STUDIO.bat`
+- `BAT/08_OUVRIR_ANDROID_STUDIO.ps1`
 - `BAT/09_ARRETER_GRADLE.bat`
 - `BAT/09_ARRETER_GRADLE.ps1`
 - `BAT/_COMMUN.ps1`
