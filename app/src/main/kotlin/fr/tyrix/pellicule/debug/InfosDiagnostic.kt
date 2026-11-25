@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-25 v002 : révision, mode léger, fluidité
  * ============================================================
  */
 
@@ -22,6 +23,10 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.text.format.Formatter
 import com.dot.gallery.BuildConfig
+import fr.tyrix.pellicule.changelog.ChangeLog
+import fr.tyrix.pellicule.leger.ModeLeger
+import fr.tyrix.pellicule.perf.StatsEcran
+import fr.tyrix.pellicule.perf.SurveillanceFluidite
 
 /** Une permission demandée par l'appli et son état. */
 data class EtatPermission(val nom: String, val accordee: Boolean)
@@ -42,6 +47,9 @@ data class DonneesDiagnostic(
     val nbFichiersPellicule: Int,
     val modeDebogage: Boolean,
     val traceActive: Boolean,
+    val revisionPellicule: String,
+    val modeLeger: Boolean,
+    val fluidite: List<StatsEcran>,
 )
 
 /**
@@ -76,6 +84,9 @@ object InfosDiagnostic {
             nbFichiersPellicule = JournalPersistant.fichiersPellicule().size,
             modeDebogage = Trace.estModeDebogage,
             traceActive = Trace.estActif,
+            revisionPellicule = ChangeLog.REVISION_COURANTE,
+            modeLeger = ModeLeger.actif,
+            fluidite = SurveillanceFluidite.statistiques(),
         )
     }
 
@@ -84,6 +95,8 @@ object InfosDiagnostic {
         val donnees = collecter(context)
         return buildString {
             appendLine("Pellicule - informations de diagnostic")
+            appendLine("Révision         : Pellicule ${donnees.revisionPellicule}")
+            appendLine("Mode léger       : ${donnees.modeLeger}")
             appendLine("Version          : ${donnees.versionName} (versionCode ${donnees.versionCode})")
             appendLine("Date de build    : ${donnees.dateBuild}")
             appendLine("applicationId    : ${donnees.applicationId}")
@@ -99,6 +112,7 @@ object InfosDiagnostic {
             donnees.permissions.forEach { permission ->
                 appendLine("  ${if (permission.accordee) "[OK]   " else "[REFUS]"} ${permission.nom}")
             }
+            append(SurveillanceFluidite.resumeTexte())
         }
     }
 

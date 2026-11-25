@@ -58,6 +58,33 @@ function Write-Etape([string]$message) {
     Write-Host "[PELLICULE][$horodatage] $message" -ForegroundColor Cyan
 }
 
+$ADB_EXE = Join-Path $SDK_DIR 'platform-tools\adb.exe'
+
+function Get-CibleAbi {
+    <# ABI cible : PELLICULE_ABI si defini (usage automatise), sinon question avec
+       une valeur par defaut deduite de l'appareil branche (emulateur x86_64 ou telephone arm64).
+       Un APK arm64 sur emulateur x86_64 tourne en traduction binaire : tres lent. #>
+    if (-not [string]::IsNullOrWhiteSpace($env:PELLICULE_ABI)) { return $env:PELLICULE_ABI }
+    $abiAppareil = ''
+    if (Test-Path $ADB_EXE) {
+        $ErrorActionPreference = 'Continue'
+        $abiAppareil = "$(& $ADB_EXE shell getprop ro.product.cpu.abi 2>$null)".Trim()
+    }
+    $defaut = if ($abiAppareil -eq 'x86_64') { 'x86_64' } else { 'arm64-v8a' }
+    $saisie = Read-Host "Cible : 1 = telephone (arm64-v8a), 2 = emulateur (x86_64) [defaut : $defaut]"
+    switch ($saisie) {
+        '1' { return 'arm64-v8a' }
+        '2' { return 'x86_64' }
+        default { return $defaut }
+    }
+}
+
+function Get-VarianteDebug([string]$abi) {
+    <# Nom de variante Gradle (saveur ABI + saveur NoML + type de build) #>
+    if ($abi -eq 'x86_64') { return 'X86_64NoMLDebug' }
+    return 'Arm64-v8aNoMLDebug'
+}
+
 function Get-NdkVersion {
     <# Lit la version de NDK epinglee dans gradle.properties #>
     $ligne = Select-String -Path (Join-Path $PROJET_DIR 'gradle.properties') -Pattern '^refra\.ndkVersion=(.+)$'

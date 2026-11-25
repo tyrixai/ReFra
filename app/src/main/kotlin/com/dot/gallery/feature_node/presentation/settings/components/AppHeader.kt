@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -267,7 +269,20 @@ fun SettingsAppHeader(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                /* PELLICULE 2026-11-25 : bouton Don retiré ; le bouton GitHub ouvre le dépôt d'origine (attribution) */
+                /* PELLICULE 2026-11-25 : bouton Don remplacé par « Nouveautés Pellicule » ; le bouton GitHub ouvre le dépôt d'origine (attribution) */
+                val contextePellicule = androidx.compose.ui.platform.LocalContext.current
+                Button(
+                    onClick = { fr.tyrix.pellicule.changelog.ChangeLogActivity.ouvrir(contextePellicule) },
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .weight(1f)
+                ) {
+                    Icon(imageVector = Icons.Outlined.NewReleases, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(R.string.pellicule_changelog_bouton))
+                }
                 Button(
                     onClick = { uriHandler.openUri(githubUrl) },
                     colors = ButtonDefaults.buttonColors(
@@ -396,7 +411,26 @@ fun SettingsAppHeaderCompact(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                /* PELLICULE 2026-11-25 : bouton Don retiré ; le bouton GitHub ouvre le dépôt d'origine (attribution) */
+                /* PELLICULE 2026-11-25 : bouton Don remplacé par « Nouveautés Pellicule » ; le bouton GitHub ouvre le dépôt d'origine (attribution) */
+                val contextePellicule = androidx.compose.ui.platform.LocalContext.current
+                FilledTonalButton(
+                    onClick = { fr.tyrix.pellicule.changelog.ChangeLogActivity.ouvrir(contextePellicule) },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.NewReleases,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.pellicule_changelog_bouton),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
                 FilledTonalButton(
                     onClick = { uriHandler.openUri(githubUrl) },
                     shape = RoundedCornerShape(12.dp),

@@ -1,0 +1,85 @@
+/*
+ * ============================================================
+ * Fichier   : ChangeLog.kt
+ * Projet    : Pellicule (fork de IacobIonut01/Gallery)
+ * Rôle      : Journal des modifications Pellicule (données affichées par l'écran Nouveautés)
+ * Auteur    : Tyrix
+ * Créé le   : 2026-11-25
+ * Histo     :
+ *   - 2026-11-25 v001 : création
+ * ============================================================
+ */
+
+package fr.tyrix.pellicule.changelog
+
+/** Une version de Pellicule et la liste de ses changements. */
+data class VersionPellicule(
+    val revision: String,
+    val date: String,
+    val titre: String,
+    val changements: List<String>,
+)
+
+/**
+ * Journal des modifications, du plus récent au plus ancien.
+ *
+ * Pour une nouvelle version : ajouter une entrée EN TÊTE de [VERSIONS] (date au format
+ * YYYY-MM-DD) et mettre à jour [REVISION_COURANTE]. C'est du code plutôt qu'un fichier texte :
+ * le compilateur vérifie la structure, et le contenu voyage avec l'APK.
+ */
+object ChangeLog {
+
+    const val REVISION_COURANTE = "r4"
+    const val BASE_AMONT = "Gallery / ReFra 5.2.2"
+
+    val VERSIONS: List<VersionPellicule> = listOf(
+        VersionPellicule(
+            revision = "r4",
+            date = "2026-11-25",
+            titre = "Fluidité et performances",
+            changements = listOf(
+                "Mode léger actif par défaut : flou, effet verre et transitions partagées coupés, animations instantanées",
+                "Interrupteur Mode léger dans Réglages → Apparence et dans l'assistant de premier lancement",
+                "Mesure de fluidité (images saccadées, gelées, centiles) par écran dans Logcat et Diagnostic",
+                "Chronos : démarrage à froid et ouverture de chaque écran",
+                "Écran Nouveautés Pellicule (ce journal), accessible depuis À propos et Diagnostic",
+                "Scripts : build et installation pour émulateur x86_64, 50 photos de test, tests de performance automatisés",
+            ),
+        ),
+        VersionPellicule(
+            revision = "r3",
+            date = "2026-11-25",
+            titre = "Livrable final",
+            changements = listOf(
+                "PELLICULE_README.md : différences avec l'amont, journaux, build, re-synchronisation",
+                "Signature release avec un keystore hors du dépôt, mots de passe jamais écrits",
+                "Script d'ouverture du projet dans Android Studio",
+            ),
+        ),
+        VersionPellicule(
+            revision = "r2",
+            date = "2026-11-25",
+            titre = "Traçage et diagnostic",
+            changements = listOf(
+                "Traçage numéroté [PELLICULE][TAG][N°] avec chronos",
+                "Journal persistant 7 jours et rapport de crash systématique",
+                "Écran Diagnostic caché (7 appuis sur la version) avec export des journaux",
+                "StrictMode, libellé « Pellicule DEBUG » et icône rouge en debug",
+                "Télémétrie ONNX Runtime retirée",
+            ),
+        ),
+        VersionPellicule(
+            revision = "r1",
+            date = "2026-11-25",
+            titre = "Naissance de Pellicule",
+            changements = listOf(
+                "Fork de $BASE_AMONT sous l'identifiant fr.tyrix.pellicule (coexiste avec l'original)",
+                "Nouveau nom et nouvelle icône (bande de pellicule ambre)",
+                "Liens de don, Crowdin et publication de l'auteur d'origine retirés",
+                "Build natif compatible Windows",
+            ),
+        ),
+    )
+}
+
+/* §==========§ FIN ChangeLog.kt §==========§ */

@@ -212,6 +212,8 @@ object AppLog {
 
     fun setScreen(route: String?) {
         currentScreen = route
+        /* PELLICULE 2026-11-25 : chrono d'ouverture d'écran et fluidité rattachée à l'écran */
+        fr.tyrix.pellicule.perf.SurveillanceFluidite.changementEcran(route)
     }
 
     private fun sessionStart() {

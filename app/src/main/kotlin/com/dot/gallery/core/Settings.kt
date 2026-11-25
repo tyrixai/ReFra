@@ -798,13 +798,19 @@ object Settings {
 
         private val ALLOW_BLUR = booleanPreferencesKey("allow_blur")
 
+        /* PELLICULE 2026-11-25 : flou coupé tant que le mode léger est actif */
         @Composable
-        fun rememberAllowBlur() = rememberPreference(key = ALLOW_BLUR, defaultValue = SdkCompat.supportsBlur)
+        fun rememberAllowBlur() = fr.tyrix.pellicule.leger.ModeLeger.filtrer(
+            rememberPreference(key = ALLOW_BLUR, defaultValue = SdkCompat.supportsBlur)
+        )
 
         private val ALLOW_GLASS = booleanPreferencesKey("allow_glass")
 
+        /* PELLICULE 2026-11-25 : effet verre coupé tant que le mode léger est actif */
         @Composable
-        fun rememberAllowGlass() = rememberPreference(key = ALLOW_GLASS, defaultValue = false)
+        fun rememberAllowGlass() = fr.tyrix.pellicule.leger.ModeLeger.filtrer(
+            rememberPreference(key = ALLOW_GLASS, defaultValue = false)
+        )
 
         private val DARK_MEDIA_VIEWER = booleanPreferencesKey("dark_media_viewer")
 
@@ -1094,9 +1100,11 @@ object Settings {
 
         private val SHARED_ELEMENTS = booleanPreferencesKey("shared_elements")
 
+        /* PELLICULE 2026-11-25 : transitions d'éléments partagés coupées tant que le mode léger est actif */
         @Composable
-        fun rememberSharedElements() =
+        fun rememberSharedElements() = fr.tyrix.pellicule.leger.ModeLeger.filtrer(
             rememberPreference(key = SHARED_ELEMENTS, defaultValue = true)
+        )
 
         private val MEDIA_VIEW_DATE_HEADER = booleanPreferencesKey("media_view_date_header")
 

@@ -477,6 +477,12 @@
             android:exported="false"
             android:theme="@style/Theme.Gallery" />
 
+        <!-- PELLICULE 2026-11-25 : écran « Nouveautés Pellicule » (journal des modifications) -->
+        <activity
+            android:name="fr.tyrix.pellicule.changelog.ChangeLogActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Gallery" />
+
         <!-- PELLICULE 2026-11-25 : retrait de la télémétrie ONNX Runtime (ce provider crée au
              démarrage un client HTTP qui envoie des données d'usage). Aucune donnée ne doit
              quitter l'appareil. -->

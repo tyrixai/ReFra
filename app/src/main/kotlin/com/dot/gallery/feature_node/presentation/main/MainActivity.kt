@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -137,6 +138,10 @@ class MainActivity : AppCompatActivity() {
         StartupTracer.end(activitySpan)
         consumeWidgetDeepLink(intent)
         lifecycleScope.launch {
+            /* PELLICULE 2026-11-25 : tests de performance automatisés (sans effet hors build de benchmark) */
+            withContext(Dispatchers.IO) {
+                runCatching { fr.tyrix.pellicule.perf.CrochetBenchmark.preparer(intent, activeDataStore) }
+            }
             val initialPreferences = withContext(Dispatchers.IO) {
                 try {
                     activeDataStore.data.first()
@@ -153,7 +158,9 @@ class MainActivity : AppCompatActivity() {
                 permissionGranted(Constants.PERMISSIONS)
             )
             startupPrefill.prepare(initialStartDestination)
-            setContent {
+            /* PELLICULE 2026-11-25 : mode léger (animations instantanées) via un Recomposer Pellicule */
+            fr.tyrix.pellicule.leger.ModeLeger.initialiser(initialPreferences)
+            setContent(parent = fr.tyrix.pellicule.leger.ModeLeger.creerRecomposer(this@MainActivity)) {
                 StartupTracer.trace("MainActivity.firstComposition") {}
                 val preferences by remember {
                     activeDataStore.data
@@ -162,6 +169,10 @@ class MainActivity : AppCompatActivity() {
                     LocalInitialPreferences provides preferences,
                     LocalStartupWorkGate provides startupWorkGate
                 ) {
+                    /* PELLICULE 2026-11-25 : suit l'interrupteur « Mode léger » en direct */
+                    val modeLegerActif = preferences[fr.tyrix.pellicule.leger.ModeLeger.CLE_MODE_LEGER]
+                        ?: fr.tyrix.pellicule.leger.ModeLeger.VALEUR_PAR_DEFAUT
+                    SideEffect { fr.tyrix.pellicule.leger.ModeLeger.definir(modeLegerActif) }
                     GalleryTheme {
                         LaunchedEffect(Unit) {
                             StartupTracer.trace("MainActivity.firstCompositionApplied") {}

@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-25 v002 : révision, mode léger, fluidité, bouton Nouveautés
  * ============================================================
  */
 
@@ -59,7 +60,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dot.gallery.R
 import com.dot.gallery.ui.theme.GalleryTheme
+import fr.tyrix.pellicule.changelog.ChangeLogActivity
 import fr.tyrix.pellicule.debug.DonneesDiagnostic
+import fr.tyrix.pellicule.perf.SurveillanceFluidite
 import fr.tyrix.pellicule.debug.ExportJournaux
 import fr.tyrix.pellicule.debug.InfosDiagnostic
 import fr.tyrix.pellicule.debug.JournalPersistant
@@ -149,11 +152,42 @@ private fun EcranDiagnostic(onRetour: () -> Unit) {
         ) {
             item {
                 CarteSection(stringResource(R.string.pellicule_diag_section_appli)) {
+                    LigneInfo(stringResource(R.string.pellicule_diag_revision), instantane.revisionPellicule)
                     LigneInfo(stringResource(R.string.pellicule_diag_version), instantane.versionName)
                     LigneInfo(stringResource(R.string.pellicule_diag_version_code), instantane.versionCode.toString())
                     LigneInfo(stringResource(R.string.pellicule_diag_date_build), instantane.dateBuild)
                     LigneInfo(stringResource(R.string.pellicule_diag_application_id), instantane.applicationId)
                     LigneInfo(stringResource(R.string.pellicule_diag_type_build), instantane.typeBuild)
+                    LigneInfo(stringResource(R.string.pellicule_mode_leger_titre), instantane.modeLeger.toString())
+                }
+            }
+            item {
+                CarteSection(stringResource(R.string.pellicule_diag_section_fluidite)) {
+                    if (instantane.fluidite.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.pellicule_diag_fluidite_vide),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    instantane.fluidite.forEach { stats ->
+                        val detail = stringResource(
+                            R.string.pellicule_diag_fluidite_ligne,
+                            stats.nbFrames.toInt(),
+                            String.format(Locale.ROOT, "%.1f", stats.pourcentageSaccades),
+                            String.format(Locale.ROOT, "%.0f", stats.pireMs)
+                        ) + (stats.premiereImageMs?.let { duree ->
+                            " · " + stringResource(
+                                R.string.pellicule_diag_premiere_image,
+                                String.format(Locale.ROOT, "%.0f", duree)
+                            )
+                        } ?: "")
+                        LigneInfo(
+                            libelle = stats.ecran,
+                            valeur = detail,
+                            enErreur = stats.pourcentageSaccades > SurveillanceFluidite.SEUIL_ALERTE_POURCENT
+                        )
+                    }
                 }
             }
             item {
@@ -260,6 +294,12 @@ private fun EcranDiagnostic(onRetour: () -> Unit) {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(R.string.pellicule_diag_vider))
+                    }
+                    OutlinedButton(
+                        onClick = { ChangeLogActivity.ouvrir(context) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.pellicule_changelog_bouton))
                     }
                 }
             }

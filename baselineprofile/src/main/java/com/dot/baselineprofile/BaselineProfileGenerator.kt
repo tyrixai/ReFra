@@ -36,7 +36,8 @@ class BaselineProfileGenerator {
     @Test
     fun generate() {
         rule.collect(
-            packageName = "com.dot.gallery",
+            /* PELLICULE 2026-11-25 : paquet Pellicule (build de benchmark issu de « staging ») */
+            packageName = "fr.tyrix.pellicule.staging",
             includeInStartupProfile = true
         ) {
             // This block defines the app's critical user journey. Here we are interested in

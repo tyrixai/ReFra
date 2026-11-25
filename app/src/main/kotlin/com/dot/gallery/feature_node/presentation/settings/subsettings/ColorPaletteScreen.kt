@@ -129,6 +129,8 @@ fun ColorPaletteScreen() {
     var allowBlur by Settings.Misc.rememberAllowBlur()
     var autoContrast by Settings.Misc.rememberAutoContrast()
     var sharedElements by Settings.Misc.rememberSharedElements()
+    /* PELLICULE 2026-11-25 : préférence « Mode léger » (actif par défaut) */
+    var modeLeger by fr.tyrix.pellicule.leger.ModeLeger.rememberPreferenceModeLeger()
     var useSystemFont by Settings.Misc.rememberUseSystemFont()
     var mapAppearance by Settings.Misc.rememberMapAppearance()
     var userCartoKey by Settings.Misc.rememberCartoBasemapKey()
@@ -342,9 +344,20 @@ fun ColorPaletteScreen() {
         val effectsHeader = remember(effectsHeaderTitle) {
             SettingsEntity.Header(title = effectsHeaderTitle)
         }
+        /* PELLICULE 2026-11-25 : interrupteur « Mode léger » ; quand il est actif, flou et
+           transitions partagées sont grisés (ils sont coupés par le mode léger) */
+        val modeLegerPref = rememberSwitchPreference(
+            modeLeger,
+            title = stringResource(R.string.pellicule_mode_leger_titre),
+            summary = stringResource(R.string.pellicule_mode_leger_resume),
+            isChecked = modeLeger,
+            onCheck = { modeLeger = it },
+            screenPosition = Position.Alone
+        )
         val allowBlurPref = rememberSwitchPreference(
             allowBlur,
             shouldAllowBlur,
+            modeLeger,
             title = stringResource(R.string.fancy_blur),
             summary = stringResource(
                 if (shouldAllowBlur) R.string.fancy_blur_summary
@@ -353,7 +366,7 @@ fun ColorPaletteScreen() {
             isChecked = allowBlur,
             onCheck = { allowBlur = it },
             onClick = { detailKey = DETAIL_BLUR },
-            enabled = shouldAllowBlur,
+            enabled = shouldAllowBlur && !modeLeger,
             screenPosition = Position.Top
         )
         val autoContrastPref = rememberSwitchPreference(
@@ -367,11 +380,13 @@ fun ColorPaletteScreen() {
         )
         val sharedElementsPref = rememberSwitchPreference(
             sharedElements,
+            modeLeger,
             title = stringResource(R.string.shared_elements),
             summary = stringResource(R.string.shared_elements_summary),
             isChecked = sharedElements,
             onCheck = { sharedElements = it },
             onClick = { detailKey = DETAIL_SHARED },
+            enabled = !modeLeger,
             screenPosition = Position.Bottom
         )
 
@@ -571,6 +586,8 @@ fun ColorPaletteScreen() {
 
                     Spacer(modifier = Modifier.height(16.dp))
                     SettingsItem(item = effectsHeader)
+                    /* PELLICULE 2026-11-25 : interrupteur Mode léger */
+                    SettingsItem(item = modeLegerPref)
                     SettingsItem(item = allowBlurPref)
                     SettingsItem(item = autoContrastPref)
                     SettingsItem(item = sharedElementsPref)
@@ -632,6 +649,8 @@ fun ColorPaletteScreen() {
 
                 Spacer(modifier = Modifier.height(16.dp))
                 SettingsItem(item = effectsHeader)
+                /* PELLICULE 2026-11-25 : interrupteur Mode léger */
+                SettingsItem(item = modeLegerPref)
                 SettingsItem(item = allowBlurPref)
                 SettingsItem(item = autoContrastPref)
                 SettingsItem(item = sharedElementsPref)

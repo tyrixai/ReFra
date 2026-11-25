@@ -8,6 +8,7 @@
  Créé le   : 2026-11-25
  Histo     :
    - 2026-11-25 v001 : création
+   - 2026-11-25 v002 : mode léger, fluidité, journal des modifications
  ============================================================
 -->
 <resources>
@@ -46,5 +47,21 @@
     <string name="pellicule_diag_journaux_vides" translatable="false">%1$d fichier(s) Pellicule supprimé(s)</string>
 
     <string name="pellicule_diag_encore_appuis" translatable="false">Encore %1$d appui(s) pour le diagnostic</string>
+
+    <!-- 2026-11-25 v002 : mode léger, fluidité, journal des modifications -->
+    <string name="pellicule_mode_leger_titre" translatable="false">Mode léger</string>
+    <string name="pellicule_mode_leger_resume" translatable="false">Coupe le flou, l\'effet verre et les transitions partagées, et rend les animations instantanées. Recommandé sur les appareils modestes et les émulateurs.</string>
+    <string name="pellicule_mode_leger_actif" translatable="false">Activé (interface plus fluide)</string>
+    <string name="pellicule_mode_leger_inactif" translatable="false">Désactivé (tous les effets visuels)</string>
+
+    <string name="pellicule_diag_revision" translatable="false">Révision Pellicule</string>
+    <string name="pellicule_diag_section_fluidite" translatable="false">Fluidité (depuis le lancement)</string>
+    <string name="pellicule_diag_fluidite_vide" translatable="false">Aucune mesure : activez le mode débogage puis naviguez dans l\'appli.</string>
+    <string name="pellicule_diag_fluidite_ligne" translatable="false">%1$d images · %2$s %% saccadées · pire %3$s ms</string>
+    <string name="pellicule_diag_premiere_image" translatable="false">1re image %1$s ms</string>
+
+    <string name="pellicule_changelog_titre" translatable="false">Nouveautés Pellicule</string>
+    <string name="pellicule_changelog_base" translatable="false">Basé sur %1$s · révisions Pellicule, de la plus récente à la plus ancienne</string>
+    <string name="pellicule_changelog_bouton" translatable="false">Nouveautés Pellicule</string>
 </resources>
 <!-- §==========§ FIN strings_pellicule.xml §==========§ -->
