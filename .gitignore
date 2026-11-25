@@ -39,3 +39,6 @@ ml-models/src/main/assets/arcface.onnx
 
 # PELLICULE 2026-11-25 : journaux des scripts BAT
 /BAT/LOGS/
+
+# PELLICULE 2026-11-25 : ne jamais versionner de keystore
+*.jks

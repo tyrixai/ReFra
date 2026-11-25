@@ -219,7 +219,13 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("release_key.jks")
+            /* PELLICULE 2026-11-25 : chemin du keystore surchargeable par SIGNING_STORE_FILE, pour le
+               garder HORS du dépôt (ex. C:\Users\...\cles\pellicule.jks). Mots de passe : variables
+               d'environnement uniquement, jamais en dur. */
+            storeFile = System.getenv("SIGNING_STORE_FILE")
+                ?.takeIf { cheminKeystore -> cheminKeystore.isNotBlank() }
+                ?.let { cheminKeystore -> file(cheminKeystore) }
+                ?: file("release_key.jks")
             storePassword = System.getenv("SIGNING_STORE_PASSWORD")
             keyAlias = System.getenv("SIGNING_KEY_ALIAS")
             keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
