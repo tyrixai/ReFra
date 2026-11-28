@@ -8,6 +8,7 @@
  * Histo     :
  *   - 2026-11-25 v001 : création
  *   - 2026-11-28 v002 : ligne d'en-tête avec la version à chaque lancement
+ *   - 2026-11-28 v003 : copie lisible par adb (stockage externe de l'appli)
  * ============================================================
  */
 
@@ -59,6 +60,9 @@ object JournalPersistant {
         fileEcriture.execute {
             dossier.mkdirs()
             purgerAnciensJournaux(dossier)
+            /* Copie lisible par adb sur un build non debug (Android/data/<appli>/files/logs) */
+            dossierExterne = runCatching { context.applicationContext.getExternalFilesDir(NOM_DOSSIER_LOGS) }.getOrNull()
+            dossierExterne?.let { externe -> purgerAnciensJournaux(externe) }
         }
         /* Ligne d'en-tête à chaque lancement : on sait quelle version a produit les lignes qui suivent */
         ecrire(NIVEAU_SESSION, "=== lancement Pellicule ${fr.tyrix.pellicule.changelog.ChangeLog.VERSION_COMPLETE} ===", null)
@@ -82,8 +86,12 @@ object JournalPersistant {
                 dossier.mkdirs()
                 fichierDuJour(dossier).appendText(texte)
             }
+            runCatching { dossierExterne?.let { externe -> fichierDuJour(externe).appendText(texte) } }
         }
     }
+
+    @Volatile
+    private var dossierExterne: File? = null
 
     /** Bloque (au plus quelques secondes) jusqu'à ce que les écritures en attente soient faites. */
     fun attendreEcritures() {

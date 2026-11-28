@@ -9,10 +9,11 @@
  *   - 2026-11-28 v001 : creation
  *   - 2026-11-28 v002 : separation avec / sans option vignettes seules
  *   - 2026-11-28 v003 : section blocages du thread principal (DetecteurGel)
+ *   - 2026-11-28 v004 : option -Paquet ; build non debug lu dans Android/data (copie externe)
  * ============================================================
 #>
 
-param([string]$CheminZip = '')
+param([string]$CheminZip = '', [string]$Paquet = 'fr.tyrix.pellicule.debug')
 
 . (Join-Path $PSScriptRoot '_COMMUN.ps1')
 
@@ -21,7 +22,6 @@ param([string]$CheminZip = '')
    2. rebrancher, lancer ce script : il recupere files/logs/PELLICULE_FLUIDITE_*.csv et analyse.
    Lecture directe possible seulement pour un build debug (run-as) ; pour un build release,
    exporter les journaux depuis l'ecran Diagnostic et passer le zip en parametre. #>
-$PAQUETS_DEBUG    = @('fr.tyrix.pellicule.debug')
 $DOSSIER_RAPPORTS = Join-Path $PSScriptRoot 'RAPPORTS_PERF'
 $horodatage       = Get-Date -Format 'yyyy_MM_dd_HHmmss'
 $dossierBrut      = Join-Path $DOSSIER_RAPPORTS "FLUIDITE_HORS_LIGNE_$horodatage"
@@ -36,19 +36,32 @@ if ($CheminZip) {
     Select-Appareil
     if ([string]::IsNullOrWhiteSpace($env:ANDROID_SERIAL)) { Write-Host "[PELLICULE] Aucun appareil detecte" -ForegroundColor Red; exit 1 }
     $modele = "$(& $ADB_EXE shell getprop ro.product.model)".Trim()
-    $paquet = $PAQUETS_DEBUG | Where-Object { "$(& $ADB_EXE shell pm list packages $_)" -match [regex]::Escape($_) } | Select-Object -First 1
-    if (-not $paquet) {
-        Write-Host "[PELLICULE] Pellicule debug absent : pour un build release, exporter les journaux (Diagnostic) puis : 14_ANALYSER_FLUIDITE.bat -CheminZip <zip>" -ForegroundColor Red
+    $paquet = $Paquet
+    if ("$(& $ADB_EXE shell pm list packages $paquet)" -notmatch [regex]::Escape($paquet)) {
+        Write-Host "[PELLICULE] $paquet absent du telephone (option -Paquet fr.tyrix.pellicule.staging pour le build staging)" -ForegroundColor Red
         exit 1
     }
-    $fichiers = & $ADB_EXE shell run-as $paquet ls files/logs | Where-Object { $_ -like 'PELLICULE_FLUIDITE_*.csv' }
-    foreach ($fichier in $fichiers) {
-        $nom = "$fichier".Trim()
-        <# exec-out : copie binaire exacte (UTF-8 preserve), sans conversion de fins de ligne #>
-        $destination = Join-Path $dossierBrut $nom
-        $processus = Start-Process -FilePath $ADB_EXE -ArgumentList @('exec-out', 'run-as', $paquet, 'cat', "files/logs/$nom") `
-            -RedirectStandardOutput $destination -NoNewWindow -Wait -PassThru
-        Write-Etape "Recupere : $nom ($((Get-Item $destination).Length) octets)"
+    $debuggable = "$(& $ADB_EXE shell dumpsys package $paquet)" -match 'DEBUGGABLE'
+    if ($debuggable) {
+        <# Build debug : lecture directe du dossier prive (run-as) #>
+        $fichiers = & $ADB_EXE shell run-as $paquet ls files/logs | Where-Object { $_ -like 'PELLICULE_FLUIDITE_*.csv' }
+        foreach ($fichier in $fichiers) {
+            $nom = "$fichier".Trim()
+            <# exec-out : copie binaire exacte (UTF-8 preserve), sans conversion de fins de ligne #>
+            $destination = Join-Path $dossierBrut $nom
+            $processus = Start-Process -FilePath $ADB_EXE -ArgumentList @('exec-out', 'run-as', $paquet, 'cat', "files/logs/$nom") `
+                -RedirectStandardOutput $destination -NoNewWindow -Wait -PassThru
+            Write-Etape "Recupere : $nom ($((Get-Item $destination).Length) octets)"
+        }
+    } else {
+        <# Build staging / release : run-as refuse ; l'appli ecrit une copie dans son dossier externe #>
+        $dossierExterne = "/sdcard/Android/data/$paquet/files/logs"
+        $fichiers = & $ADB_EXE shell ls $dossierExterne 2>$null | Where-Object { $_ -like 'PELLICULE_FLUIDITE_*.csv' }
+        foreach ($fichier in $fichiers) {
+            $nom = "$fichier".Trim()
+            & $ADB_EXE pull "$dossierExterne/$nom" (Join-Path $dossierBrut $nom) | Out-Null
+            Write-Etape "Recupere (copie externe) : $nom ($((Get-Item (Join-Path $dossierBrut $nom)).Length) octets)"
+        }
     }
 }
 

@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-28 v002 : actif par défaut aussi dans le build staging
  * ============================================================
  */
 
@@ -46,10 +47,16 @@ object Trace {
     const val NIVEAU_ERREUR = "ERREUR"
     const val PREFIXE_TAG_APPLOG = "pellicule."
 
+    /**
+     * Actif sans réglage dans les builds debug ET staging (build de mesure proche de la release) ;
+     * ailleurs (release), seulement si le mode débogage est allumé.
+     */
+    val ACTIF_PAR_DEFAUT: Boolean = BuildConfig.DEBUG || BuildConfig.BUILD_TYPE == "staging"
+
     /** Lu par les fonctions inline : doit être visible hors de l'objet (@PublishedApi). */
     @PublishedApi
     @Volatile
-    internal var actif: Boolean = BuildConfig.DEBUG
+    internal var actif: Boolean = ACTIF_PAR_DEFAUT
 
     @Volatile
     private var modeDebogage: Boolean = false
@@ -66,7 +73,7 @@ object Trace {
     /** Appelé au démarrage puis par l'interrupteur de l'écran Diagnostic. */
     fun definirModeDebogage(valeur: Boolean) {
         modeDebogage = valeur
-        actif = BuildConfig.DEBUG || valeur
+        actif = ACTIF_PAR_DEFAUT || valeur
     }
 
     /* ---------------------------------------------------------- étape */

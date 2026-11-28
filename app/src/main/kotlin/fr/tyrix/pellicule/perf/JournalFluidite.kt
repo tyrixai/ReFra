@@ -9,6 +9,7 @@
  *   - 2026-11-28 v001 : création
  *   - 2026-11-28 v002 : colonne vignettes_seules
  *   - 2026-11-28 v003 : type BLOCAGE et colonne detail (détecteur de gel)
+ *   - 2026-11-28 v004 : copie lisible par adb (stockage externe de l'appli)
  * ============================================================
  */
 
@@ -66,6 +67,14 @@ object JournalFluidite {
         Thread(tache, "pellicule-journal-fluidite").apply { isDaemon = true }
     }
 
+    /**
+     * Copie dans le dossier de l'appli sur le stockage externe (Android/data/<appli>/files/logs) :
+     * toujours privé pour les autres applis, mais lisible par adb même sur un build non debug
+     * (staging, release), où « run-as » est refusé. Récupérée par BAT\14_ANALYSER_FLUIDITE.
+     */
+    @Volatile
+    private var dossierExterne: File? = null
+
     fun initialiser(context: Context) {
         val dossierLogs = File(context.applicationContext.filesDir, "logs")
         dossier = dossierLogs
@@ -73,8 +82,12 @@ object JournalFluidite {
         fileEcriture.execute {
             dossierLogs.mkdirs()
             purger(dossierLogs)
+            dossierExterne = runCatching { context.applicationContext.getExternalFilesDir(NOM_DOSSIER_EXTERNE) }.getOrNull()
+            dossierExterne?.let { externe -> purger(externe) }
         }
     }
+
+    const val NOM_DOSSIER_EXTERNE = "logs"
 
     /** Résumé d'une fenêtre de 5 s pour un écran. */
     fun ecrireFenetre(
@@ -135,6 +148,14 @@ object JournalFluidite {
                 archiverSiEnteteAncien(fichier)
                 if (!fichier.exists()) fichier.writeText(ENTETE + "\n")
                 fichier.appendText(ligne + "\n")
+            }
+            /* Copie lisible par adb (voir dossierExterne) ; une copie à l'ancien en-tête est recréée */
+            runCatching {
+                val externe = dossierExterne ?: return@runCatching
+                val copie = File(externe, PREFIXE + LocalDate.now().format(FORMAT_DATE_FICHIER) + EXTENSION)
+                if (copie.exists() && copie.bufferedReader().use { lecteur -> lecteur.readLine() } != ENTETE) copie.delete()
+                if (!copie.exists()) copie.writeText(ENTETE + "\n")
+                copie.appendText(ligne + "\n")
             }
         }
     }

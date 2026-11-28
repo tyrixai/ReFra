@@ -485,7 +485,8 @@ android {
 androidComponents {
     onVariants(selector().all()) { variante ->
         val typeBuild = variante.buildType.orEmpty()
-        if (typeBuild.startsWith("benchmark") || typeBuild.startsWith("nonMinified")) {
+        /* PELLICULE 2026-11-28 : aussi « staging » (build de test local proche de la release) */
+        if (typeBuild == "staging" || typeBuild.startsWith("benchmark") || typeBuild.startsWith("nonMinified")) {
             variante.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
         }
     }
