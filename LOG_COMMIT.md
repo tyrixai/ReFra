@@ -1,8 +1,7 @@
 # Pellicule - LOG_COMMIT
 
 Version courante : **5.2.2-p7** (versionCode 52207) - base amont Gallery 5.2.2
-Genere le 2026-11-28 14:11 par `BAT\15_GENERER_LOG_COMMIT.bat` - ne pas modifier a la main.
-Attention : 41 fichier(s) modifie(s) non encore commite(s) au moment de la generation.
+Genere le 2026-11-28 15:30 par `BAT\15_GENERER_LOG_COMMIT.bat` - ne pas modifier a la main.
 
 Le hash court (colonne Commit) est celui affiche dans l'application (Nouveautes Pellicule, Diagnostic) et ecrit dans les journaux.
 
@@ -11,6 +10,7 @@ Le hash court (colonne Commit) est celui affiche dans l'application (Nouveautes 
 
 | Commit | Message |
 |---|---|
+| `cfffae51` | Version 5.2.2-p7, What's new Pellicule, commit dans l'appli, option vignettes seules |
 | `e334e318` | Journal de fluidité hors ligne + version dans les journaux |
 | `77fbd4bb` | 13_FLUIDITE_ADB : mesure par onglet sans Perfetto (GrapheneOS) |
 | `20f2ae37` | Fluidité : compteur FPS, mesures fiables, tests de perf automatisés |
