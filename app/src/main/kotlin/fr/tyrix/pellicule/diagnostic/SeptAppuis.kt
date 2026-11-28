@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-28 v002 : appuis consommés (n'ouvrent plus « Déplacer la bannière ? »)
  * ============================================================
  */
 
@@ -36,8 +37,8 @@ const val TAG_APPUIS = "DIAGNOSTIC"
 /**
  * Modifier à poser sur le numéro de version (écran À propos).
  *
- * Il observe les appuis sans les « consommer » : le geste de l'amont (appui long 5 s
- * pour le mode développeur) continue de fonctionner sur le même texte.
+ * Les appuis brefs sont consommés (le bandeau parent ne les reçoit pas) ; les appuis longs ne le
+ * sont pas : le geste de l'amont (appui long 5 s pour le mode développeur) continue de fonctionner.
  * Les compteurs sont des variables locales du bloc pointerInput : ce bloc tourne
  * dans une coroutine unique tant que le composant est affiché, elles persistent donc
  * d'un appui à l'autre.
@@ -56,6 +57,11 @@ fun rememberSeptAppuisDiagnostic(): Modifier {
                 val appui = awaitFirstDown(requireUnconsumed = false)
                 val relache = waitForUpOrCancellation() ?: return@awaitEachGesture
                 if (relache.uptimeMillis - appui.uptimeMillis > DUREE_MAX_APPUI_MS) return@awaitEachGesture
+                /* Appui bref sur la version : on le « consomme » pour qu'il n'atteigne pas le bandeau
+                   parent, lui-même cliquable (il ouvrirait « Déplacer la bannière ? » au 1er appui).
+                   L'appui long de l'amont (mode développeur, 5 s) n'est pas concerné : il dépasse
+                   DUREE_MAX_APPUI_MS et sort avant cette ligne. */
+                relache.consume()
 
                 nbAppuis = if (relache.uptimeMillis - instantDernierAppui > DELAI_MAX_ENTRE_APPUIS_MS) 1 else nbAppuis + 1
                 instantDernierAppui = relache.uptimeMillis
