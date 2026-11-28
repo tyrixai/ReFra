@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-28 v002 : ligne d'en-tête avec la version à chaque lancement
  * ============================================================
  */
 
@@ -59,7 +60,11 @@ object JournalPersistant {
             dossier.mkdirs()
             purgerAnciensJournaux(dossier)
         }
+        /* Ligne d'en-tête à chaque lancement : on sait quelle version a produit les lignes qui suivent */
+        ecrire(NIVEAU_SESSION, "=== lancement Pellicule ${fr.tyrix.pellicule.changelog.ChangeLog.VERSION_COMPLETE} ===", null)
     }
+
+    const val NIVEAU_SESSION = "SESSION"
 
     /** Dossier des journaux (null avant initialisation). */
     fun dossier(): File? = dossierLogs

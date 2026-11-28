@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-28 v002 : version installée en tête de l'écran
  * ============================================================
  */
 
@@ -98,6 +99,11 @@ private fun EcranChangeLog(onRetour: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
+                Text(
+                    text = stringResource(R.string.pellicule_changelog_version_installee, ChangeLog.VERSION_COMPLETE),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Text(
                     text = stringResource(R.string.pellicule_changelog_base, ChangeLog.BASE_AMONT),
                     style = MaterialTheme.typography.bodySmall,

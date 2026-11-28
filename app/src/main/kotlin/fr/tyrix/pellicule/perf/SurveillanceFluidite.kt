@@ -9,6 +9,7 @@
  *   - 2026-11-25 v001 : création
  *   - 2026-11-28 v002 : critère de saccade aligné sur JankStats (durée > 2 × délai)
  *   - 2026-11-28 v003 : alimentation du compteur FPS superposé
+ *   - 2026-11-28 v004 : journal hors ligne (JournalFluidite) et décomposition interface / envoi GPU / GPU
  * ============================================================
  */
 
@@ -25,6 +26,7 @@ import android.os.SystemClock
 import android.view.FrameMetrics
 import android.view.Window
 import fr.tyrix.pellicule.debug.Trace
+import fr.tyrix.pellicule.leger.ModeLeger
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -64,7 +66,7 @@ object SurveillanceFluidite {
     const val DUREE_FENETRE_MS = 5_000L
     const val SEUIL_GEL_MS = 700.0
     const val SEUIL_ALERTE_POURCENT = 10.0
-    const val NB_MIN_FRAMES_RESUME = 30
+    const val NB_MIN_FRAMES_RESUME = 10
     const val DELAI_IMAGE_60HZ_NS = 16_666_667L
     /** Multiplicateur de JankStats (androidx) : saccade si l'image dure plus de 2 fois le délai. */
     const val MULTIPLICATEUR_SACCADE = 2.0
@@ -76,7 +78,13 @@ object SurveillanceFluidite {
     private val gestionnaireMesures = Handler(threadMesures.looper)
 
     /** Mesure d'une image de la fenêtre courante. */
-    private class Image(val dureeMs: Double, val saccadee: Boolean)
+    private class Image(
+        val dureeMs: Double,
+        val saccadee: Boolean,
+        val uiMs: Double,
+        val syncMs: Double,
+        val gpuMs: Double,
+    )
 
     /** Fenêtre courante (5 s) : images par écran. Accédée uniquement par threadMesures. */
     private val imagesFenetre = HashMap<String, MutableList<Image>>()
@@ -118,6 +126,7 @@ object SurveillanceFluidite {
     /** Branché une fois au démarrage de l'application. */
     fun installer(application: Application) {
         CompteurFps.initialiser(application)
+        JournalFluidite.initialiser(application)
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
                 CompteurFps.afficher(activity)
@@ -197,6 +206,7 @@ object SurveillanceFluidite {
             demarrageMesure = true
             val demarrageMs = SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
             Trace.etape(TAG_CHRONO) { "démarrage à froid : $demarrageMs ms (processus → première image ${activity.javaClass.simpleName})" }
+            JournalFluidite.ecrireEvenement(JournalFluidite.TYPE_DEMARRAGE, activity.javaClass.simpleName, demarrageMs.toDouble(), ModeLeger.actif)
         }
 
         var premiereImageMs: Double? = null
@@ -205,6 +215,7 @@ object SurveillanceFluidite {
             instantChangementEcranNs = 0L
             premiereImageMs = (SystemClock.elapsedRealtimeNanos() - changementNs) / NANOS_PAR_MS
             Trace.etape(TAG_CHRONO) { "ouverture écran $ecran : ${formater(premiereImageMs)} ms (navigation → première image)" }
+            JournalFluidite.ecrireEvenement(JournalFluidite.TYPE_OUVERTURE, ecran, premiereImageMs, ModeLeger.actif)
         }
 
         val delaiNs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -229,8 +240,23 @@ object SurveillanceFluidite {
         }
         if (gelee) {
             Trace.alerte(TAG_FLUIDITE) { "image gelée sur $ecran : ${formater(dureeMs)} ms" }
+            JournalFluidite.ecrireEvenement(JournalFluidite.TYPE_GEL, ecran, dureeMs, ModeLeger.actif)
         }
-        imagesFenetre.getOrPut(ecran) { ArrayList() }.add(Image(dureeMs, saccadee))
+        /* Décomposition : interface (entrées + animations + mesure/placement + dessin), envoi au GPU
+           (synchronisation, dont les vignettes), GPU (Android 12+ ; sinon émission des commandes) */
+        val uiNs = mesures.getMetric(FrameMetrics.INPUT_HANDLING_DURATION) +
+            mesures.getMetric(FrameMetrics.ANIMATION_DURATION) +
+            mesures.getMetric(FrameMetrics.LAYOUT_MEASURE_DURATION) +
+            mesures.getMetric(FrameMetrics.DRAW_DURATION)
+        val syncNs = mesures.getMetric(FrameMetrics.SYNC_DURATION)
+        val gpuNs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            mesures.getMetric(FrameMetrics.GPU_DURATION)
+        } else {
+            mesures.getMetric(FrameMetrics.COMMAND_ISSUE_DURATION)
+        }
+        imagesFenetre.getOrPut(ecran) { ArrayList() }.add(
+            Image(dureeMs, saccadee, uiNs / NANOS_PAR_MS, syncNs / NANOS_PAR_MS, gpuNs / NANOS_PAR_MS)
+        )
         publierFenetre(forcer = false)
     }
 
@@ -249,8 +275,38 @@ object SurveillanceFluidite {
                 ", p50 ${formater(centile(triees, 50))} ms, p90 ${formater(centile(triees, 90))} ms" +
                 ", p99 ${formater(centile(triees, 99))} ms, pire ${formater(triees.last())} ms"
             if (pourcentage > SEUIL_ALERTE_POURCENT) Trace.alerte(TAG_FLUIDITE, resume) else Trace.etape(TAG_FLUIDITE, resume)
+            enregistrerFenetre(ecran, images, triees, nbSaccadees)
         }
         imagesFenetre.clear()
+    }
+
+    /** Ligne du journal hors ligne : moyennes des composantes SUR LES IMAGES SACCADÉES (ce qui coince). */
+    private fun enregistrerFenetre(ecran: String, images: List<Image>, triees: List<Double>, nbSaccadees: Int) {
+        val saccadees = images.filter { image -> image.saccadee }
+        val uiMoyen = saccadees.map { image -> image.uiMs }.average().takeUnless { moyenne -> moyenne.isNaN() } ?: 0.0
+        val syncMoyen = saccadees.map { image -> image.syncMs }.average().takeUnless { moyenne -> moyenne.isNaN() } ?: 0.0
+        val gpuMoyen = saccadees.map { image -> image.gpuMs }.average().takeUnless { moyenne -> moyenne.isNaN() } ?: 0.0
+        val cause = when {
+            saccadees.isEmpty() -> "aucune"
+            uiMoyen >= syncMoyen && uiMoyen >= gpuMoyen -> "interface"
+            syncMoyen >= gpuMoyen -> "envoi_gpu"
+            else -> "gpu"
+        }
+        JournalFluidite.ecrireFenetre(
+            ecran = ecran,
+            images = images.size,
+            saccadees = nbSaccadees,
+            gelees = images.count { image -> image.dureeMs > SEUIL_GEL_MS },
+            p50Ms = centile(triees, 50),
+            p90Ms = centile(triees, 90),
+            p99Ms = centile(triees, 99),
+            pireMs = triees.last(),
+            uiMoyenSaccadesMs = uiMoyen,
+            syncMoyenSaccadesMs = syncMoyen,
+            gpuMoyenSaccadesMs = gpuMoyen,
+            cause = cause,
+            modeLeger = ModeLeger.actif,
+        )
     }
 
     private fun centile(triees: List<Double>, rang: Int): Double =

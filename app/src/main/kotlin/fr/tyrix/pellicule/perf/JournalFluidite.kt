@@ -1,0 +1,159 @@
+/*
+ * ============================================================
+ * Fichier   : JournalFluidite.kt
+ * Projet    : Pellicule (fork de IacobIonut01/Gallery)
+ * Rôle      : Enregistre hors ligne les mesures de fluidité dans files/logs/PELLICULE_FLUIDITE_YYYY_MM_DD.csv
+ * Auteur    : Tyrix
+ * Créé le   : 2026-11-28
+ * Histo     :
+ *   - 2026-11-28 v001 : création
+ * ============================================================
+ */
+
+package fr.tyrix.pellicule.perf
+
+import android.content.Context
+import android.os.Build
+import android.os.PowerManager
+import fr.tyrix.pellicule.changelog.ChangeLog
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+
+/**
+ * Journal CSV de fluidité, rempli pendant l'utilisation normale de l'appli (téléphone débranché) :
+ * une ligne par écran et par fenêtre de 5 s, plus une ligne par chrono (démarrage, ouverture d'écran).
+ * Récupéré et analysé ensuite par BAT\14_ANALYSER_FLUIDITE.bat.
+ *
+ * Séparateur « ; » (Excel français), décimales avec un point. 7 jours conservés.
+ * Préfixe PELLICULE_ : inclus dans l'export des journaux et dans « Vider les journaux ».
+ */
+object JournalFluidite {
+
+    const val PREFIXE = "PELLICULE_FLUIDITE_"
+    const val EXTENSION = ".csv"
+    const val SEPARATEUR = ";"
+    const val NB_JOURS_CONSERVES = 7L
+    const val TYPE_FENETRE = "FENETRE"
+    const val TYPE_DEMARRAGE = "DEMARRAGE"
+    const val TYPE_OUVERTURE = "OUVERTURE"
+    const val TYPE_GEL = "GEL"
+    const val ENTETE = "horodatage;version;type;ecran;images;saccadees;pct_saccades;gelees;p50_ms;p90_ms;p99_ms;pire_ms;" +
+        "ui_moy_saccades_ms;sync_moy_saccades_ms;gpu_moy_saccades_ms;cause;mode_leger;thermique;duree_ms"
+
+    private val FORMAT_DATE_FICHIER: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy_MM_dd")
+    private val FORMAT_HORODATAGE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+    /** Version sur chaque ligne (comparaisons entre versions) : voir ChangeLog.VERSION_COMPLETE. */
+    val VERSION: String get() = ChangeLog.VERSION_COMPLETE
+
+    @Volatile
+    private var dossier: File? = null
+
+    @Volatile
+    private var gestionnaireEnergie: PowerManager? = null
+
+    private val fileEcriture: ExecutorService = Executors.newSingleThreadExecutor { tache ->
+        Thread(tache, "pellicule-journal-fluidite").apply { isDaemon = true }
+    }
+
+    fun initialiser(context: Context) {
+        val dossierLogs = File(context.applicationContext.filesDir, "logs")
+        dossier = dossierLogs
+        gestionnaireEnergie = context.applicationContext.getSystemService(PowerManager::class.java)
+        fileEcriture.execute {
+            dossierLogs.mkdirs()
+            purger(dossierLogs)
+        }
+    }
+
+    /** Résumé d'une fenêtre de 5 s pour un écran. */
+    fun ecrireFenetre(
+        ecran: String,
+        images: Int,
+        saccadees: Int,
+        gelees: Int,
+        p50Ms: Double,
+        p90Ms: Double,
+        p99Ms: Double,
+        pireMs: Double,
+        uiMoyenSaccadesMs: Double,
+        syncMoyenSaccadesMs: Double,
+        gpuMoyenSaccadesMs: Double,
+        cause: String,
+        modeLeger: Boolean,
+    ) {
+        val pourcentage = if (images == 0) 0.0 else saccadees * 100.0 / images
+        ecrire(
+            listOf(
+                TYPE_FENETRE, ecran, images.toString(), saccadees.toString(), formater(pourcentage),
+                gelees.toString(), formater(p50Ms), formater(p90Ms), formater(p99Ms), formater(pireMs),
+                formater(uiMoyenSaccadesMs), formater(syncMoyenSaccadesMs), formater(gpuMoyenSaccadesMs),
+                cause, modeLeger.toString(), etatThermique(), ""
+            )
+        )
+    }
+
+    /** Chrono ponctuel (démarrage à froid, ouverture d'écran, image gelée). */
+    fun ecrireEvenement(type: String, ecran: String, dureeMs: Double, modeLeger: Boolean) {
+        ecrire(
+            listOf(
+                type, ecran, "", "", "", "", "", "", "", "", "", "", "", "",
+                modeLeger.toString(), etatThermique(), formater(dureeMs)
+            )
+        )
+    }
+
+    private fun ecrire(colonnes: List<String>) {
+        val dossierLogs = dossier ?: return
+        val ligne = LocalDateTime.now().format(FORMAT_HORODATAGE) + SEPARATEUR + VERSION + SEPARATEUR +
+            colonnes.joinToString(SEPARATEUR) { valeur -> valeur.replace(SEPARATEUR, ",") }
+        fileEcriture.execute {
+            runCatching {
+                dossierLogs.mkdirs()
+                val fichier = File(dossierLogs, PREFIXE + LocalDate.now().format(FORMAT_DATE_FICHIER) + EXTENSION)
+                if (!fichier.exists()) fichier.writeText(ENTETE + "\n")
+                fichier.appendText(ligne + "\n")
+            }
+        }
+    }
+
+    /**
+     * État thermique Android : un téléphone qui chauffe réduit sa fréquence (throttling) et saccade
+     * davantage ; utile pour interpréter une fenêtre lente.
+     */
+    private fun etatThermique(): String {
+        val statut = gestionnaireEnergie?.currentThermalStatus ?: return "inconnu"
+        return when (statut) {
+            PowerManager.THERMAL_STATUS_NONE -> "normal"
+            PowerManager.THERMAL_STATUS_LIGHT -> "leger"
+            PowerManager.THERMAL_STATUS_MODERATE -> "modere"
+            PowerManager.THERMAL_STATUS_SEVERE -> "severe"
+            PowerManager.THERMAL_STATUS_CRITICAL -> "critique"
+            else -> "urgence"
+        }
+    }
+
+    private fun purger(dossierLogs: File) {
+        val dateLimite = LocalDate.now().minusDays(NB_JOURS_CONSERVES - 1)
+        dossierLogs.listFiles()
+            ?.filter { fichier -> fichier.name.startsWith(PREFIXE) }
+            ?.forEach { fichier ->
+                val partieDate = fichier.name.removePrefix(PREFIXE).removeSuffix(EXTENSION)
+                val dateFichier = runCatching { LocalDate.parse(partieDate, FORMAT_DATE_FICHIER) }.getOrNull()
+                if (dateFichier != null && dateFichier.isBefore(dateLimite)) fichier.delete()
+            }
+    }
+
+    private fun formater(valeur: Double): String = String.format(Locale.ROOT, "%.1f", valeur)
+
+    /** Vrai si l'appareil peut fournir le temps GPU par image (Android 12+). */
+    val gpuDisponible: Boolean
+        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+}
+
+/* §==========§ FIN JournalFluidite.kt §==========§ */

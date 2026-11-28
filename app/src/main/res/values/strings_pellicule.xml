@@ -66,5 +66,6 @@
     <string name="pellicule_changelog_titre" translatable="false">Nouveautés Pellicule</string>
     <string name="pellicule_changelog_base" translatable="false">Basé sur %1$s · révisions Pellicule, de la plus récente à la plus ancienne</string>
     <string name="pellicule_changelog_bouton" translatable="false">Nouveautés Pellicule</string>
+    <string name="pellicule_changelog_version_installee" translatable="false">Version installée : %1$s</string>
 </resources>
 <!-- §==========§ FIN strings_pellicule.xml §==========§ -->

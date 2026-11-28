@@ -8,6 +8,7 @@
  * Histo     :
  *   - 2026-11-25 v001 : création
  *   - 2026-11-28 v002 : révision r5
+ *   - 2026-11-28 v003 : révision r6, VERSION_COMPLETE
  * ============================================================
  */
 
@@ -30,10 +31,29 @@ data class VersionPellicule(
  */
 object ChangeLog {
 
-    const val REVISION_COURANTE = "r5"
+    const val REVISION_COURANTE = "r6"
     const val BASE_AMONT = "Gallery / ReFra 5.2.2"
 
+    /**
+     * Version complète de l'APK installé, écrite dans les journaux et affichée par l'écran
+     * Nouveautés : versionName (versionCode) · révision Pellicule · date de build.
+     */
+    val VERSION_COMPLETE: String =
+        "${com.dot.gallery.BuildConfig.VERSION_NAME} (${com.dot.gallery.BuildConfig.VERSION_CODE})" +
+            " · Pellicule $REVISION_COURANTE · build ${com.dot.gallery.BuildConfig.PELLICULE_DATE_BUILD}"
+
     val VERSIONS: List<VersionPellicule> = listOf(
+        VersionPellicule(
+            revision = "r6",
+            date = "2026-11-28",
+            titre = "Mesures hors ligne",
+            changements = listOf(
+                "Journal de fluidité hors ligne (PELLICULE_FLUIDITE_YYYY_MM_DD.csv) : enregistré pendant l'utilisation, téléphone débranché",
+                "Cause dominante des saccades (calcul de l'interface, envoi des images au GPU, GPU) et état thermique notés",
+                "Version complète (version, révision, date de build) dans les journaux et l'écran Nouveautés",
+                "Scripts : 13_FLUIDITE_ADB (mesure par onglet sans Perfetto) et 14_ANALYSER_FLUIDITE (rapport du journal hors ligne)",
+            ),
+        ),
         VersionPellicule(
             revision = "r5",
             date = "2026-11-28",

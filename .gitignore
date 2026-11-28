@@ -44,3 +44,4 @@ ml-models/src/main/assets/arcface.onnx
 *.jks
 /BAT/PHOTOS_TEST/
 /BAT/RAPPORTS_PERF/*_brut.json
+/BAT/RAPPORTS_PERF/FLUIDITE_HORS_LIGNE_*/
