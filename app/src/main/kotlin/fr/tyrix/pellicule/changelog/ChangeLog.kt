@@ -11,6 +11,7 @@
  *   - 2026-11-28 v003 : révision r6, VERSION_COMPLETE
  *   - 2026-11-28 v004 : révision r7 (5.2.2-p7), commit git
  *   - 2026-11-28 v005 : révision r8 (5.2.2-p8)
+ *   - 2026-11-28 v006 : révision r9 (5.2.2-p9)
  * ============================================================
  */
 
@@ -33,7 +34,7 @@ data class VersionPellicule(
  */
 object ChangeLog {
 
-    const val REVISION_COURANTE = "r8"
+    const val REVISION_COURANTE = "r9"
 
     /** Commit git du code compilé (« -modifie » si des changements n'étaient pas commités). */
     val COMMIT: String = com.dot.gallery.BuildConfig.PELLICULE_COMMIT
@@ -49,6 +50,19 @@ object ChangeLog {
             " · commit $COMMIT"
 
     val VERSIONS: List<VersionPellicule> = listOf(
+        VersionPellicule(
+            revision = "r9",
+            date = "2026-11-28",
+            titre = "Défilement allégé",
+            changements = listOf(
+                "Chaque vignette lit ses métadonnées sans comparer toute la table de la bibliothèque",
+                "Transitions partagées coupées : les vignettes ne recalculent plus leur position à chaque image",
+                "Barre de défilement : au plus un saut de la grille toutes les 48 ms pendant le glissement",
+                "Sélection et corbeille : liste des médias reçue sans comparaison sur le thread de l'écran",
+                "Recherche visuelle : liste des applis préparée en arrière-plan",
+                "Version 5.2.2-p9",
+            ),
+        ),
         VersionPellicule(
             revision = "r8",
             date = "2026-11-28",

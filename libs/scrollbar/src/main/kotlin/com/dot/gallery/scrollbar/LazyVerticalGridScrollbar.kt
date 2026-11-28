@@ -17,6 +17,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 
 /**
@@ -81,8 +83,14 @@ fun InternalLazyVerticalGridScrollbar(
         snapshotFlow { controller.scrollTarget.value }
             .filterNotNull()
             .distinctUntilChanged()
-            .collectLatest { target ->
+            /* PELLICULE 2026-11-28 : au plus un saut toutes les 48 ms pendant le glissement de la barre,
+               toujours vers la DERNIÈRE position demandée (conflate). Chaque saut lointain oblige la grille
+               à créer tout un écran de vignettes sur le thread principal (jusqu'à 2 s relevées par
+               DetecteurGel) ; sauter à chaque mouvement du doigt empilait ces créations. */
+            .conflate()
+            .collect { target ->
                 state.scrollToItem(target.index, target.scrollOffset)
+                delay(INTERVALLE_MIN_SAUTS_MS)
             }
     }
 
@@ -125,3 +133,6 @@ fun InternalLazyVerticalGridScrollbar(
         )
     }
 }
+
+/* PELLICULE 2026-11-28 : intervalle minimal entre deux sauts de la grille pendant le glissement de la barre */
+private const val INTERVALLE_MIN_SAUTS_MS = 48L

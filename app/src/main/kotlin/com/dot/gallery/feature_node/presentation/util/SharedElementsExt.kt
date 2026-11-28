@@ -123,6 +123,11 @@ private fun Modifier.mediaSharedElement(
     permitTransformDuringDeferredTransition: Boolean = false,
 ): Modifier = with(namedSharedTransitionScope) {
     val shouldAnimate by Settings.Misc.rememberSharedElements()
+    /* PELLICULE 2026-11-28 : transitions partagées coupées (mode léger ou réglage) : on ne prépare rien.
+       Avant, chaque vignette créait quand même son sharedBounds et, surtout, réécrivait sa position
+       (boundsInRoot) dans dismissBridge.cellBounds à CHAQUE mise en page, donc à chaque image du
+       défilement : 17 blocages, 6,5 s relevés par DetecteurGel. */
+    if (!shouldAnimate || !allowAnimation) return Modifier
     // Source elements (grid cells, story cards) keep the flag false so they stay pinned during
     // the viewer's deferred swipe-dismiss instead of sliding with the mutating container. The
     // viewer element inside the overlay opts in so a system predictive-back transform still

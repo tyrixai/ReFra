@@ -36,6 +36,7 @@ object PelliculeDemarrage {
         SurveillanceFluidite.installer(application)
         fr.tyrix.pellicule.perf.ModeVignettesSeules.initialiser(application)
         fr.tyrix.pellicule.perf.DetecteurGel.demarrer()
+        fr.tyrix.pellicule.perf.CiblesRechercheVisuelle.prechauffer(application)
         if (BuildConfig.DEBUG && ReglagesDebogage.lireStrictMode(application)) {
             activerStrictMode()
         }

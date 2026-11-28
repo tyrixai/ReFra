@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.tyrix.pellicule.perf.collecterParReference
 import com.dot.gallery.R
 import com.dot.gallery.core.LocalMediaDistributor
 import com.dot.gallery.core.LocalMediaHandler
@@ -68,9 +69,8 @@ fun <T : Media> TrashButton(
         PendingRemovalScope.EVERYWHERE
     }
     // Cloud copies backing up the viewed item, for the device/cloud/both picker.
-    val timelineState by distributor.timelineMediaFlow.collectAsStateWithLifecycle(
-        initialValue = MediaState<Media.UriMedia>()
-    )
+    /* PELLICULE 2026-11-28 : liste reçue par référence (pas de comparaison profonde sur le thread principal) */
+    val timelineState by distributor.timelineMediaFlow.collecterParReference(MediaState<Media.UriMedia>())
     // Ids resolved by the delete-scope picker (can include cloud backup copies),
     // stashed while a MediaStore request is in flight.
     var pendingRemovalIds by remember { mutableStateOf<Set<Long>>(emptySet()) }

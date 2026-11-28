@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-28
  * Histo     :
  *   - 2026-11-28 v001 : création
+ *   - 2026-11-28 v002 : variante Flow avec valeur initiale
  * ============================================================
  */
 
@@ -26,6 +27,7 @@ import androidx.lifecycle.viewModelScope
 import com.dot.gallery.feature_node.domain.model.Media
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.concurrent.ConcurrentHashMap
 
@@ -52,6 +54,23 @@ fun ViewModel.porteeCalcul(): CoroutineScope =
 fun <T> StateFlow<T>.collecterParReference(): State<T> {
     val proprietaire = LocalLifecycleOwner.current
     val etat = remember(this) { mutableStateOf(value, referentialEqualityPolicy()) }
+    LaunchedEffect(this, proprietaire) {
+        proprietaire.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            collect { nouvelleValeur -> etat.value = nouvelleValeur }
+        }
+    }
+    return etat
+}
+
+/**
+ * Variante pour un Flow / SharedFlow (pas de valeur courante) : même réception par référence.
+ * Un SharedFlow peut réémettre une valeur égale : cela ne coûte qu'une recomposition, jamais une
+ * comparaison profonde sur le thread principal.
+ */
+@Composable
+fun <T> Flow<T>.collecterParReference(valeurInitiale: T): State<T> {
+    val proprietaire = LocalLifecycleOwner.current
+    val etat = remember(this) { mutableStateOf(valeurInitiale, referentialEqualityPolicy()) }
     LaunchedEffect(this, proprietaire) {
         proprietaire.repeatOnLifecycle(Lifecycle.State.STARTED) {
             collect { nouvelleValeur -> etat.value = nouvelleValeur }

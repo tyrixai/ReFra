@@ -120,8 +120,12 @@ fun <T : Media> MediaImage(
     val isSelected by rememberedDerivedState(selectionState, selectedMedia, media) {
         selectionState && media.id in selectedMedia
     }
-    val metadata by rememberedDerivedState(metadataState.value) {
-        metadataState.value.metadataMap[media.id]
+    /* PELLICULE 2026-11-28 : clés = l'objet State (comparé par référence) + l'id du média, au lieu de
+       la valeur metadataState.value : remember() comparait à chaque recomposition, pour CHAQUE vignette,
+       toute la table des métadonnées de la bibliothèque (jusqu'à 1,2 s de blocage, DetecteurGel).
+       derivedStateOf relit metadataState.value et se met à jour seul quand elle change. */
+    val metadata by remember(metadataState, media.id) {
+        derivedStateOf { metadataState.value.metadataMap[media.id] }
     }
 
     val selectedSize: Dp
