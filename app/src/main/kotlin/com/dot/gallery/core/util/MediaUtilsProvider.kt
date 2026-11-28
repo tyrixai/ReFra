@@ -109,14 +109,15 @@ val GlideMediaImageRenderer = object : MediaImageRenderer {
         }
         val useMotionThumbnail = shouldUseMotionThumbnail(isMoving, hasLoadedRefined.value)
         // Animated formats stay static during motion; they may animate only once the list is idle.
-        val isGif = allowGifAnimation && !isMoving && signatureStr.contains(".gif", ignoreCase = true)
-        val isAnimatable = allowGifAnimation && !isMoving && (
-            signatureStr.contains(".avif", ignoreCase = true) ||
-            signatureStr.contains(".apng", ignoreCase = true)
-        )
+        /* PELLICULE 2026-11-28 : type du média lu dans un cache précalculé hors du thread principal
+           (TypesMedias) au lieu de recherches d'extensions insensibles à la casse, refaites par chaque
+           vignette à chaque recomposition (740 ms de blocage relevés par DetecteurGel) */
+        val drapeauxMedia = fr.tyrix.pellicule.perf.TypesMedias.drapeaux(signatureStr)
+        val isGif = allowGifAnimation && !isMoving && drapeauxMedia.estGif
+        val isAnimatable = allowGifAnimation && !isMoving && drapeauxMedia.estAnime
         // Heavy software codecs (no hardware decode) are expensive to decode. The idle refined pass
         // skips the extra thumbnail sub-request for them so they decode once, not twice.
-        val isHeavyCodec = HEAVY_CODEC_EXTENSIONS.any { signatureStr.contains(it, ignoreCase = true) }
+        val isHeavyCodec = drapeauxMedia.estCodecLourd
         val tier = if (useMotionThumbnail) "MOTION" else "REFINED"
         GlideImage(
             modifier = modifier,

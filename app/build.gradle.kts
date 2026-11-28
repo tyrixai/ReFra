@@ -197,8 +197,8 @@ android {
            52207 > 52201 (mise à jour acceptée) et < 52301 (la 5.2.3 de l'amont restera une mise à jour).
            À chaque nouvelle version : versionCode, versionName, assets/changelog/<versionCode>.md
            et ChangeLog.kt (le test NouveautesCoherenceTest vérifie qu'ils concordent). */
-        versionCode = 52207
-        versionName = "5.2.2-p7"
+        versionCode = 52208
+        versionName = "5.2.2-p8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

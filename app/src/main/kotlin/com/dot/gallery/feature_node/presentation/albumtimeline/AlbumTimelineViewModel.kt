@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.onEach
+import fr.tyrix.pellicule.perf.porteeCalcul
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,5 +34,7 @@ class AlbumTimelineViewModel internal constructor(
         distributor.restorableAlbumTimelineMediaFlow(albumId)
             .onStart { trace("AlbumSession.start($albumId)") }
             .onCompletion { trace("AlbumSession.stop($albumId)") }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, MediaState())
+            /* PELLICULE 2026-11-28 : types des médias précalculés et comparaison des états hors du thread principal */
+            .onEach { etat -> fr.tyrix.pellicule.perf.TypesMedias.prechauffer(etat.media) }
+            .stateIn(porteeCalcul(), SharingStarted.Eagerly, MediaState())
 }

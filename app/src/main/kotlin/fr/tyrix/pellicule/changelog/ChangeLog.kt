@@ -10,6 +10,7 @@
  *   - 2026-11-28 v002 : révision r5
  *   - 2026-11-28 v003 : révision r6, VERSION_COMPLETE
  *   - 2026-11-28 v004 : révision r7 (5.2.2-p7), commit git
+ *   - 2026-11-28 v005 : révision r8 (5.2.2-p8)
  * ============================================================
  */
 
@@ -32,7 +33,7 @@ data class VersionPellicule(
  */
 object ChangeLog {
 
-    const val REVISION_COURANTE = "r7"
+    const val REVISION_COURANTE = "r8"
 
     /** Commit git du code compilé (« -modifie » si des changements n'étaient pas commités). */
     val COMMIT: String = com.dot.gallery.BuildConfig.PELLICULE_COMMIT
@@ -48,6 +49,16 @@ object ChangeLog {
             " · commit $COMMIT"
 
     val VERSIONS: List<VersionPellicule> = listOf(
+        VersionPellicule(
+            revision = "r8",
+            date = "2026-11-28",
+            titre = "Moins de gels au défilement",
+            changements = listOf(
+                "Comparaison des listes de médias, d'albums et de métadonnées sortie du thread principal",
+                "Type des photos (GIF, animée, format lourd) calculé une fois en arrière-plan, plus par chaque vignette",
+                "Version 5.2.2-p8",
+            ),
+        ),
         VersionPellicule(
             revision = "r7",
             date = "2026-11-28",

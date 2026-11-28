@@ -215,7 +215,8 @@ fun <T : Media> MediaImage(
             media.label,
             media.path
         ) {
-            "${media.id}:${media.definedTimestamp}:${media.size}:${media.mimeType}:${media.label}:${media.path}"
+            /* PELLICULE 2026-11-28 : même format, calculé par TypesMedias (clé du cache des types de médias) */
+            fr.tyrix.pellicule.perf.TypesMedias.signature(media)
         }
         renderer.RenderImage(
             modifier = Modifier

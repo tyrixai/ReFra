@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.tyrix.pellicule.perf.collecterParReference
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -254,13 +255,15 @@ fun NavigationComp(
     val rootViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)
 
     @Composable
-    fun albumsState() = navViewModel.albumsState.collectAsStateWithLifecycle()
+    /* PELLICULE 2026-11-28 : gros états (listes de médias, albums, métadonnées) reçus par référence,
+       sans comparaison profonde sur le thread principal (voir fr.tyrix.pellicule.perf.HorsThreadPrincipal) */
+    fun albumsState() = navViewModel.albumsState.collecterParReference()
 
     @Composable
-    fun timelineState() = navViewModel.timelineMediaState.collectAsStateWithLifecycle()
+    fun timelineState() = navViewModel.timelineMediaState.collecterParReference()
 
     @Composable
-    fun metadataState() = navViewModel.metadataState.collectAsStateWithLifecycle()
+    fun metadataState() = navViewModel.metadataState.collecterParReference()
 
     @Composable
     fun vaultState() = navViewModel.vaultState.collectAsStateWithLifecycle()
@@ -332,7 +335,7 @@ fun NavigationComp(
             composable(
                 route = Screen.TrashedScreen()
             ) {
-                val trashedMediaState = navViewModel.trashedMediaState.collectAsStateWithLifecycle()
+                val trashedMediaState = navViewModel.trashedMediaState.collecterParReference()
                 TrashedGridScreen(
                     paddingValues = paddingValues,
                     mediaState = trashedMediaState,
@@ -346,7 +349,7 @@ fun NavigationComp(
                 route = Screen.FavoriteScreen()
             ) {
                 val favoritesMediaState =
-                    navViewModel.favoriteMediaState.collectAsStateWithLifecycle()
+                    navViewModel.favoriteMediaState.collecterParReference()
                 FavoriteScreen(
                     paddingValues = paddingValues,
                     mediaState = favoritesMediaState,
@@ -635,7 +638,7 @@ fun NavigationComp(
                 LaunchedEffect(backStackEntry) {
                     StartupTracer.trace("AlbumTimeline.initialState(album=$argumentAlbumId,loading=${albumInitialSnapshot.isLoading},items=${albumInitialSnapshot.media.size})") {}
                 }
-                val albumMediaState = albumViewModel.mediaState.collectAsStateWithLifecycle()
+                val albumMediaState = albumViewModel.mediaState.collecterParReference()
                 AlbumTimelineScreen(
                     albumId = argumentAlbumId,
                     albumName = argumentAlbumName,
@@ -801,7 +804,7 @@ fun NavigationComp(
                     isPrivateFolder -> {
                         hiltViewModel<PrivateFolderViewModel>(
                             navController.getBackStackEntry(Screen.PrivateFolderScreen())
-                        ).mediaState.collectAsStateWithLifecycle()
+                        ).mediaState.collecterParReference()
                     }
                     albumId == -1L -> timelineState()
                     else -> {
@@ -813,7 +816,7 @@ fun NavigationComp(
                         LaunchedEffect(backStackEntry) {
                             StartupTracer.trace("AlbumViewer.initialState(album=$albumId,item=$mediaId,loading=${initialSnapshot.isLoading},items=${initialSnapshot.media.size},index=${initialSnapshot.pagerMedia.indexOfFirst { it.id == mediaId }})") {}
                         }
-                        albumViewModel.mediaState.collectAsStateWithLifecycle()
+                        albumViewModel.mediaState.collecterParReference()
                     }
                 }
 
