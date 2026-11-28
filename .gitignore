@@ -43,5 +43,6 @@ ml-models/src/main/assets/arcface.onnx
 # PELLICULE 2026-11-25 : ne jamais versionner de keystore
 *.jks
 /BAT/PHOTOS_TEST/
+/BAT/PHOTOS_TEST_*/
 /BAT/RAPPORTS_PERF/*_brut.json
 /BAT/RAPPORTS_PERF/FLUIDITE_HORS_LIGNE_*/

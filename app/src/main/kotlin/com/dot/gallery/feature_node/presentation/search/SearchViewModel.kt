@@ -5,6 +5,9 @@ import androidx.compose.runtime.Stable
 import com.bumptech.glide.Glide
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+/* PELLICULE 2026-11-28 : tous les stateIn de ce ViewModel tournent sur Dispatchers.Default (porteeCalcul) :
+   ils reçoivent la chronologie complète et la comparaient sur le thread principal (profil du 2026-11-28) */
+import fr.tyrix.pellicule.perf.porteeCalcul
 import com.dot.gallery.R
 import com.dot.gallery.cloud.core.CloudUri
 import com.dot.gallery.cloud.data.repository.CloudRepository
@@ -134,14 +137,14 @@ class SearchViewModel @Inject constructor(
     val isModelAvailable: StateFlow<Boolean> = modelManager.status(ModelGroup.SEARCH)
         .map { it == ModelStatus.READY }
         .stateIn(
-            scope = viewModelScope,
+            scope = porteeCalcul(),
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = modelManager.isReady(ModelGroup.SEARCH)
         )
 
     private val imageRecords = mediaDistributor.imageEmbeddingsFlow
         .stateIn(
-            scope = viewModelScope,
+            scope = porteeCalcul(),
             started = SharingStarted.Eagerly,
             initialValue = emptyList()
         )
@@ -161,7 +164,7 @@ class SearchViewModel @Inject constructor(
         .map { q -> if (q.isBlank()) emptyList() else HelpFuzzyMatcher.search(helpSearchItems, q, limit = 8) }
         .flowOn(Dispatchers.Default)
         .stateIn(
-            scope = viewModelScope,
+            scope = porteeCalcul(),
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
@@ -186,7 +189,7 @@ class SearchViewModel @Inject constructor(
             )
         }.toImmutableList()
     }.stateIn(
-        scope = viewModelScope,
+        scope = porteeCalcul(),
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = persistentListOf()
     )
@@ -202,7 +205,7 @@ class SearchViewModel @Inject constructor(
         timelineMedia = mediaDistributor.timelineMediaFlow,
     ).map { it.take(10).toImmutableList() }
         .stateIn(
-            scope = viewModelScope,
+            scope = porteeCalcul(),
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = persistentListOf()
         )
@@ -225,7 +228,7 @@ class SearchViewModel @Inject constructor(
                 .toImmutableList()
         }
         .stateIn(
-            scope = viewModelScope,
+            scope = porteeCalcul(),
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = persistentListOf()
         )
@@ -252,7 +255,7 @@ class SearchViewModel @Inject constructor(
             .take(10)
             .toImmutableList()
     }.stateIn(
-        scope = viewModelScope,
+        scope = porteeCalcul(),
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = persistentListOf()
     )
@@ -288,7 +291,7 @@ class SearchViewModel @Inject constructor(
             )
         }.toImmutableList()
     }.stateIn(
-        scope = viewModelScope,
+        scope = porteeCalcul(),
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = persistentListOf()
     )
@@ -329,7 +332,7 @@ class SearchViewModel @Inject constructor(
         }
         .flowOn(Dispatchers.IO)
         .stateIn(
-            scope = viewModelScope,
+            scope = porteeCalcul(),
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = persistentListOf()
         )
@@ -369,14 +372,14 @@ class SearchViewModel @Inject constructor(
         updateQueriedMedia(state)
         state
     }.stateIn(
-            scope = viewModelScope,
+            scope = porteeCalcul(),
             started = SharingStarted.Eagerly,
             initialValue = MediaState()
         )
 
     val searchableMediaIds: StateFlow<Set<Long>> = allMedia
         .map { state -> state.media.mapTo(hashSetOf()) { it.id } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+        .stateIn(porteeCalcul(), SharingStarted.Eagerly, emptySet())
 
     val searchResultsState: StateFlow<SearchResultsState> = combine(
         _searchResultsState,
@@ -410,11 +413,11 @@ class SearchViewModel @Inject constructor(
                 ).copy(isLoading = state.results.isLoading)
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchResultsState())
+    }.stateIn(porteeCalcul(), SharingStarted.Eagerly, SearchResultsState())
 
     private val metadata = mediaDistributor.metadataFlow
         .stateIn(
-            scope = viewModelScope,
+            scope = porteeCalcul(),
             started = SharingStarted.Eagerly,
             initialValue = MediaMetadataState()
         )
@@ -425,7 +428,7 @@ class SearchViewModel @Inject constructor(
             if (run == null) flowOf(SearchIndexerState())
             else smartScanDao.observePhases(run.runId).map { phases -> deriveSearchIndexerState(run, phases) }
         }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, SearchIndexerState())
+        .stateIn(porteeCalcul(), SharingStarted.Eagerly, SearchIndexerState())
 
     private var searchJob: Job? = null
 

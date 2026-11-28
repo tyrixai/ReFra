@@ -137,6 +137,8 @@ class MainActivity : AppCompatActivity() {
         }
         StartupTracer.end(activitySpan)
         consumeWidgetDeepLink(intent)
+        /* PELLICULE 2026-11-28 : profileur du thread principal déclenché par adb (si Trace actif) */
+        fr.tyrix.pellicule.perf.ProfileurThreadPrincipal.depuisIntent(this, intent)
         lifecycleScope.launch {
             /* PELLICULE 2026-11-25 : tests de performance automatisés (sans effet hors build de benchmark) */
             withContext(Dispatchers.IO) {

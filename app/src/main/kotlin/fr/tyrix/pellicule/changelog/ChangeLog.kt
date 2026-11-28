@@ -12,6 +12,7 @@
  *   - 2026-11-28 v004 : révision r7 (5.2.2-p7), commit git
  *   - 2026-11-28 v005 : révision r8 (5.2.2-p8)
  *   - 2026-11-28 v006 : révision r9 (5.2.2-p9)
+ *   - 2026-11-28 v007 : révision r10 (5.2.2-p10)
  * ============================================================
  */
 
@@ -34,7 +35,7 @@ data class VersionPellicule(
  */
 object ChangeLog {
 
-    const val REVISION_COURANTE = "r9"
+    const val REVISION_COURANTE = "r10"
 
     /** Commit git du code compilé (« -modifie » si des changements n'étaient pas commités). */
     val COMMIT: String = com.dot.gallery.BuildConfig.PELLICULE_COMMIT
@@ -50,6 +51,18 @@ object ChangeLog {
             " · commit $COMMIT"
 
     val VERSIONS: List<VersionPellicule> = listOf(
+        VersionPellicule(
+            revision = "r10",
+            date = "2026-11-28",
+            titre = "Grosses bibliothèques plus fluides",
+            changements = listOf(
+                "Cartes souvenirs (souvenirs, albums, lieux) calculées hors du thread principal",
+                "Recherche : listes de suggestions comparées hors du thread principal",
+                "Métadonnées des photos converties une seule fois, en arrière-plan, et partagées",
+                "Profileur intégré du thread principal (BAT\\17_PROFILER_DEFILEMENT), sans trace système",
+                "Version 5.2.2-p10",
+            ),
+        ),
         VersionPellicule(
             revision = "r9",
             date = "2026-11-28",
