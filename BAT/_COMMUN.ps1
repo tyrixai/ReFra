@@ -89,8 +89,10 @@ function Get-CibleAbi {
     <# ABI cible : PELLICULE_ABI si defini (usage automatise), sinon question avec
        une valeur par defaut deduite de l'appareil branche (emulateur x86_64 ou telephone arm64).
        Un APK arm64 sur emulateur x86_64 tourne en traduction binaire : tres lent. #>
-    if (-not [string]::IsNullOrWhiteSpace($env:PELLICULE_ABI)) { return $env:PELLICULE_ABI }
+    <# Toujours choisir l'appareil d'abord : sinon ANDROID_SERIAL reste vide et Gradle vise TOUS
+       les appareils branches (correction 2026-11-28) #>
     Select-Appareil
+    if (-not [string]::IsNullOrWhiteSpace($env:PELLICULE_ABI)) { return $env:PELLICULE_ABI }
     $abiAppareil = ''
     if (Test-Path $ADB_EXE) {
         $ErrorActionPreference = 'Continue'

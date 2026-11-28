@@ -7,6 +7,7 @@
  * Cree le   : 2026-11-28
  * Histo     :
  *   - 2026-11-28 v001 : creation
+ *   - 2026-11-28 v002 : separation avec / sans option vignettes seules
  * ============================================================
 #>
 
@@ -63,10 +64,12 @@ $rapport.Add("Pellicule - fluidite hors ligne, rapport du $(Get-Date -Format 'yy
 $rapport.Add("Appareil : $modele")
 $rapport.Add("Versions : " + (($lignes | Select-Object -ExpandProperty version -Unique) -join ' | '))
 $rapport.Add("Periode  : $(($lignes | Select-Object -First 1).horodatage) -> $(($lignes | Select-Object -Last 1).horodatage)")
+$rapport.Add("Vignettes seules : " + (($fenetres | ForEach-Object { if ($_.vignettes_seules) { $_.vignettes_seules } else { 'false' } } | Select-Object -Unique) -join ', '))
 $rapport.Add("Mode leger : " + (($fenetres | Select-Object -ExpandProperty mode_leger -Unique) -join ', ') + " ; thermique : " + (($lignes | Select-Object -ExpandProperty thermique -Unique) -join ', '))
 $rapport.Add('')
 $rapport.Add(('{0,-28} {1,7} {2,8} {3,7} {4,7} {5,7} {6,7} {7,7}  {8}' -f 'Ecran', 'Images', 'Sacc.%', 'p50', 'p90', 'p99', 'Pire', 'Gelees', 'Cause dominante des saccades'))
-foreach ($groupe in ($fenetres | Group-Object ecran | Sort-Object { ($_.Group | Measure-Object -Property images -Sum).Sum } -Descending)) {
+<# Mesures avec l'option « vignettes seules » separees, pour comparer avec / sans lecture des photos #>
+foreach ($groupe in ($fenetres | Group-Object { if ($_.vignettes_seules -eq 'true') { "$($_.ecran) [vignettes]" } else { $_.ecran } } | Sort-Object { ($_.Group | Measure-Object -Property images -Sum).Sum } -Descending)) {
     $totalImages = ($groupe.Group | ForEach-Object { ConvertTo-Nombre $_.images } | Measure-Object -Sum).Sum
     if ($totalImages -le 0) { continue }
     $totalSaccades = ($groupe.Group | ForEach-Object { ConvertTo-Nombre $_.saccadees } | Measure-Object -Sum).Sum

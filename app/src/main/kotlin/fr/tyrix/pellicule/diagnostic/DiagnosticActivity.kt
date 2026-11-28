@@ -9,6 +9,7 @@
  *   - 2026-11-25 v001 : création
  *   - 2026-11-25 v002 : révision, mode léger, fluidité, bouton Nouveautés
  *   - 2026-11-28 v003 : interrupteurs compteur FPS et StrictMode
+ *   - 2026-11-28 v004 : interrupteur « vignettes seules », commit git
  * ============================================================
  */
 
@@ -65,6 +66,7 @@ import com.dot.gallery.ui.theme.GalleryTheme
 import fr.tyrix.pellicule.changelog.ChangeLogActivity
 import fr.tyrix.pellicule.debug.DonneesDiagnostic
 import fr.tyrix.pellicule.perf.CompteurFps
+import fr.tyrix.pellicule.perf.ModeVignettesSeules
 import fr.tyrix.pellicule.perf.SurveillanceFluidite
 import fr.tyrix.pellicule.debug.ExportJournaux
 import fr.tyrix.pellicule.debug.InfosDiagnostic
@@ -156,6 +158,7 @@ private fun EcranDiagnostic(onRetour: () -> Unit) {
             item {
                 CarteSection(stringResource(R.string.pellicule_diag_section_appli)) {
                     LigneInfo(stringResource(R.string.pellicule_diag_revision), instantane.revisionPellicule)
+                    LigneInfo(stringResource(R.string.pellicule_diag_commit), fr.tyrix.pellicule.changelog.ChangeLog.COMMIT)
                     LigneInfo(stringResource(R.string.pellicule_diag_version), instantane.versionName)
                     LigneInfo(stringResource(R.string.pellicule_diag_version_code), instantane.versionCode.toString())
                     LigneInfo(stringResource(R.string.pellicule_diag_date_build), instantane.dateBuild)
@@ -183,6 +186,31 @@ private fun EcranDiagnostic(onRetour: () -> Unit) {
                                 CompteurFps.ecrire(context, nouvelleValeur)
                                 compteurFpsActif = nouvelleValeur
                                 Trace.etape(TAG_DIAGNOSTIC, "compteur FPS : $nouvelleValeur")
+                            }
+                        )
+                    }
+                    var vignettesSeules by remember { mutableStateOf(ModeVignettesSeules.lire(context)) }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.pellicule_diag_vignettes_seules),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.pellicule_diag_vignettes_seules_resume),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Switch(
+                            checked = vignettesSeules,
+                            onCheckedChange = { nouvelleValeur ->
+                                ModeVignettesSeules.ecrire(context, nouvelleValeur)
+                                vignettesSeules = nouvelleValeur
                             }
                         )
                     }

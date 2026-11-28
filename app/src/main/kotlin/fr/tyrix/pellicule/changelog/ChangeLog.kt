@@ -9,6 +9,7 @@
  *   - 2026-11-25 v001 : création
  *   - 2026-11-28 v002 : révision r5
  *   - 2026-11-28 v003 : révision r6, VERSION_COMPLETE
+ *   - 2026-11-28 v004 : révision r7 (5.2.2-p7), commit git
  * ============================================================
  */
 
@@ -31,7 +32,10 @@ data class VersionPellicule(
  */
 object ChangeLog {
 
-    const val REVISION_COURANTE = "r6"
+    const val REVISION_COURANTE = "r7"
+
+    /** Commit git du code compilé (« -modifie » si des changements n'étaient pas commités). */
+    val COMMIT: String = com.dot.gallery.BuildConfig.PELLICULE_COMMIT
     const val BASE_AMONT = "Gallery / ReFra 5.2.2"
 
     /**
@@ -40,9 +44,23 @@ object ChangeLog {
      */
     val VERSION_COMPLETE: String =
         "${com.dot.gallery.BuildConfig.VERSION_NAME} (${com.dot.gallery.BuildConfig.VERSION_CODE})" +
-            " · Pellicule $REVISION_COURANTE · build ${com.dot.gallery.BuildConfig.PELLICULE_DATE_BUILD}"
+            " · Pellicule $REVISION_COURANTE · build ${com.dot.gallery.BuildConfig.PELLICULE_DATE_BUILD}" +
+            " · commit $COMMIT"
 
     val VERSIONS: List<VersionPellicule> = listOf(
+        VersionPellicule(
+            revision = "r7",
+            date = "2026-11-28",
+            titre = "Version 5.2.2-p7 et traçabilité du code",
+            changements = listOf(
+                "Pellicule a son propre numéro de version : 5.2.2-p7 (base Gallery 5.2.2 + révision Pellicule)",
+                "Commit git du code compilé affiché ici, dans Diagnostic, et écrit dans les journaux",
+                "Carte « What's new » de la chronologie : entrée Pellicule 5.2.2-p7",
+                "Fichier LOG_COMMIT.md : historique des commits Pellicule (script 15_GENERER_LOG_COMMIT)",
+                "Tests automatiques de l'affichage des nouveautés (script 16_TESTS_NOUVEAUTES)",
+                "Expérience « vignettes seules » (Diagnostic) : la grille n'utilise que le cache de vignettes, sans lire les photos",
+            ),
+        ),
         VersionPellicule(
             revision = "r6",
             date = "2026-11-28",

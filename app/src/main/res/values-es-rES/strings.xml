@@ -819,11 +819,11 @@
     <string name="help_title">Ayuda &amp; consejos</string>
     <string name="help_summary">Tutoriales, consejos y novedades</string>
     <string name="help_whats_new">Novedades</string>
-    <string name="help_whats_new_subtitle">Descubra las últimas funciones de Gallery</string>
+    <string name="help_whats_new_subtitle">Descubra las últimas funciones de Pellicule</string>
     <string name="help_whats_new_in_version">Novedades de v%s</string>
     <string name="help_explore_whats_new">Descubra las novedades</string>
     <string name="help_get_started">Comenzar</string>
-    <string name="help_make_most">Aprovechar al máximo Gallery</string>
+    <string name="help_make_most">Aprovechar al máximo Pellicule</string>
     <string name="help_explore_tips">Explorar más consejos</string>
     <string name="help_done">Hecho</string>
     <string name="help_open_settings">Abrir configuración</string>

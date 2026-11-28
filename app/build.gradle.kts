@@ -109,6 +109,22 @@ abstract class PelliculeDateBuildSource : ValueSource<String, ValueSourceParamet
     override fun obtain(): String = LocalDate.now().toString()
 }
 val pelliculeDateBuild: String = providers.of(PelliculeDateBuildSource::class.java) {}.get()
+
+/* PELLICULE 2026-11-28 : commit git du code compilé, exposé dans BuildConfig.PELLICULE_COMMIT
+   (affiché dans Nouveautés / Diagnostic et écrit dans les journaux). Suffixe « -modifie » si des
+   fichiers n'étaient pas encore commités au moment du build. providers.exec est compatible avec le
+   cache de configuration (réévalué à chaque build). */
+val pelliculeCommit: String = run {
+    val hash = providers.exec {
+        commandLine("git", "rev-parse", "--short", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim().ifBlank { "inconnu" }
+    val modifie = providers.exec {
+        commandLine("git", "status", "--porcelain", "--untracked-files=no")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().isNotBlank()
+    if (modifie) "$hash-modifie" else hash
+}
 val nativeTasksByAbi = nativeAbiTaskSuffixes.mapValues { (abi, suffix) ->
     nativeStacks.map { (stack, scriptName, outputName) ->
         val script = rootProject.file("scripts/native/$scriptName")
@@ -177,8 +193,12 @@ android {
         applicationId = "fr.tyrix.pellicule"
         minSdk = 29
         targetSdk = 37
-        versionCode = 52201
-        versionName = "5.2.2"
+        /* PELLICULE 2026-11-28 : version Pellicule = base amont 5.2.2 + suffixe p<révision>.
+           52207 > 52201 (mise à jour acceptée) et < 52301 (la 5.2.3 de l'amont restera une mise à jour).
+           À chaque nouvelle version : versionCode, versionName, assets/changelog/<versionCode>.md
+           et ChangeLog.kt (le test NouveautesCoherenceTest vérifie qu'ils concordent). */
+        versionCode = 52207
+        versionName = "5.2.2-p7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -197,6 +217,8 @@ android {
         buildConfigField("String", "CARTO_BASEMAP_KEY", "\"$escapedCartoBasemapKey\"")
         /* PELLICULE 2026-11-25 : date de build affichée dans l'écran Diagnostic */
         buildConfigField("String", "PELLICULE_DATE_BUILD", "\"$pelliculeDateBuild\"")
+        /* PELLICULE 2026-11-28 : commit git compilé */
+        buildConfigField("String", "PELLICULE_COMMIT", "\"$pelliculeCommit\"")
 
         externalNativeBuild {
             cmake {

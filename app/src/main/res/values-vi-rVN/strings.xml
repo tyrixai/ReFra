@@ -817,11 +817,11 @@
     <string name="help_title">Trợ giúp &amp; gợi ý</string>
     <string name="help_summary">Hướng dẫn, gơi ý và có gì mới</string>
     <string name="help_whats_new">Có gì mới</string>
-    <string name="help_whats_new_subtitle">Khám phá các tính năng mới nhất của Gallery</string>
+    <string name="help_whats_new_subtitle">Khám phá các tính năng mới nhất của Pellicule</string>
     <string name="help_whats_new_in_version">Có gì mới trong phiên bản v%s</string>
     <string name="help_explore_whats_new">Xem có gì mới</string>
     <string name="help_get_started">Bắt đầu</string>
-    <string name="help_make_most">Tận dụng tối đa Gallery</string>
+    <string name="help_make_most">Tận dụng tối đa Pellicule</string>
     <string name="help_explore_tips">Khám phá thêm các mẹo</string>
     <string name="help_done">Xong</string>
     <string name="help_open_settings">Mở cài đặt</string>

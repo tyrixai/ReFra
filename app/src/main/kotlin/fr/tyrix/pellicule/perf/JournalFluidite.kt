@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-28
  * Histo     :
  *   - 2026-11-28 v001 : création
+ *   - 2026-11-28 v002 : colonne vignettes_seules
  * ============================================================
  */
 
@@ -43,7 +44,7 @@ object JournalFluidite {
     const val TYPE_OUVERTURE = "OUVERTURE"
     const val TYPE_GEL = "GEL"
     const val ENTETE = "horodatage;version;type;ecran;images;saccadees;pct_saccades;gelees;p50_ms;p90_ms;p99_ms;pire_ms;" +
-        "ui_moy_saccades_ms;sync_moy_saccades_ms;gpu_moy_saccades_ms;cause;mode_leger;thermique;duree_ms"
+        "ui_moy_saccades_ms;sync_moy_saccades_ms;gpu_moy_saccades_ms;cause;mode_leger;thermique;duree_ms;vignettes_seules"
 
     private val FORMAT_DATE_FICHIER: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy_MM_dd")
     private val FORMAT_HORODATAGE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
@@ -93,7 +94,7 @@ object JournalFluidite {
                 TYPE_FENETRE, ecran, images.toString(), saccadees.toString(), formater(pourcentage),
                 gelees.toString(), formater(p50Ms), formater(p90Ms), formater(p99Ms), formater(pireMs),
                 formater(uiMoyenSaccadesMs), formater(syncMoyenSaccadesMs), formater(gpuMoyenSaccadesMs),
-                cause, modeLeger.toString(), etatThermique(), ""
+                cause, modeLeger.toString(), etatThermique(), "", ModeVignettesSeules.actif.toString()
             )
         )
     }
@@ -103,7 +104,7 @@ object JournalFluidite {
         ecrire(
             listOf(
                 type, ecran, "", "", "", "", "", "", "", "", "", "", "", "",
-                modeLeger.toString(), etatThermique(), formater(dureeMs)
+                modeLeger.toString(), etatThermique(), formater(dureeMs), ModeVignettesSeules.actif.toString()
             )
         )
     }

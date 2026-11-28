@@ -129,7 +129,10 @@ val GlideMediaImageRenderer = object : MediaImageRenderer {
                 // #1276: AUTOMATIC, not ALL — ALL also source-caches the fetched InputStream for
                 // LOCAL fetchers, copying each multi-MB original into the bounded disk cache and
                 // evicting the decoded thumbnails it just wrote. Remote models still cache source.
+                /* PELLICULE 2026-11-28 : option « vignettes seules » (Diagnostic) : uniquement le cache de
+                   Glide (mémoire + fichiers de vignettes), jamais les photos originales */
                 val base = it.centerCrop().diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                    .onlyRetrieveFromCache(fr.tyrix.pellicule.perf.ModeVignettesSeules.actif)
                 // Cheap MOTION-tier sub-request: small, static, stable key. It is used both as the
                 // standalone request during a fling and as the idle refined request's thumbnail
                 // placeholder, so the same bitmap is decoded once and reused (no flicker/re-decode).

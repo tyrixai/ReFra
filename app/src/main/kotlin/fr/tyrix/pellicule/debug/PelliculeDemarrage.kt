@@ -33,6 +33,7 @@ object PelliculeDemarrage {
         Trace.definirModeDebogage(ReglagesDebogage.lireModeDebogage(application))
         GestionnaireCrash.installer(application)
         SurveillanceFluidite.installer(application)
+        fr.tyrix.pellicule.perf.ModeVignettesSeules.initialiser(application)
         if (BuildConfig.DEBUG && ReglagesDebogage.lireStrictMode(application)) {
             activerStrictMode()
         }
