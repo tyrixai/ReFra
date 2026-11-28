@@ -60,11 +60,37 @@ function Write-Etape([string]$message) {
 
 $ADB_EXE = Join-Path $SDK_DIR 'platform-tools\adb.exe'
 
+function Select-Appareil {
+    <# Plusieurs appareils branches (telephone + emulateur) : adb exige de choisir.
+       Le choix est place dans ANDROID_SERIAL, lu par adb ET par Gradle (tests connectes).
+       PELLICULE_APPAREIL (numero de serie) permet un usage automatise. #>
+    if (-not (Test-Path $ADB_EXE)) { return }
+    $ErrorActionPreference = 'Continue'
+    if (-not [string]::IsNullOrWhiteSpace($env:PELLICULE_APPAREIL)) { $env:ANDROID_SERIAL = $env:PELLICULE_APPAREIL; return }
+    $series = @(& $ADB_EXE devices 2>$null | Select-Object -Skip 1 | Where-Object { $_ -match '\tdevice$' } | ForEach-Object { ($_ -split "`t")[0] })
+    if ($series.Count -eq 0) { return }
+    if ($series.Count -eq 1) { $env:ANDROID_SERIAL = $series[0]; return }
+    Write-Host "[PELLICULE] Plusieurs appareils branches :" -ForegroundColor Cyan
+    for ($index = 0; $index -lt $series.Count; $index++) {
+        $modele = "$(& $ADB_EXE -s $series[$index] shell getprop ro.product.model 2>$null)".Trim()
+        Write-Host ("  {0} = {1} ({2})" -f ($index + 1), $modele, $series[$index])
+    }
+    $saisie = Read-Host "Appareil [defaut : 1]"
+    $choix = 0
+    if ([int]::TryParse($saisie, [ref]$choix) -and $choix -ge 1 -and $choix -le $series.Count) {
+        $env:ANDROID_SERIAL = $series[$choix - 1]
+    } else {
+        $env:ANDROID_SERIAL = $series[0]
+    }
+    Write-Etape "Appareil choisi : $env:ANDROID_SERIAL"
+}
+
 function Get-CibleAbi {
     <# ABI cible : PELLICULE_ABI si defini (usage automatise), sinon question avec
        une valeur par defaut deduite de l'appareil branche (emulateur x86_64 ou telephone arm64).
        Un APK arm64 sur emulateur x86_64 tourne en traduction binaire : tres lent. #>
     if (-not [string]::IsNullOrWhiteSpace($env:PELLICULE_ABI)) { return $env:PELLICULE_ABI }
+    Select-Appareil
     $abiAppareil = ''
     if (Test-Path $ADB_EXE) {
         $ErrorActionPreference = 'Continue'

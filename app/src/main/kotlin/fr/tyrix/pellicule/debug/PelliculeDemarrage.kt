@@ -8,6 +8,7 @@
  * Histo     :
  *   - 2026-11-25 v001 : création
  *   - 2026-11-25 v002 : surveillance de fluidité (FrameMetrics)
+ *   - 2026-11-28 v003 : StrictMode désactivable (écran Diagnostic)
  * ============================================================
  */
 
@@ -32,7 +33,7 @@ object PelliculeDemarrage {
         Trace.definirModeDebogage(ReglagesDebogage.lireModeDebogage(application))
         GestionnaireCrash.installer(application)
         SurveillanceFluidite.installer(application)
-        if (BuildConfig.DEBUG) {
+        if (BuildConfig.DEBUG && ReglagesDebogage.lireStrictMode(application)) {
             activerStrictMode()
         }
         Trace.etape(TAG) {

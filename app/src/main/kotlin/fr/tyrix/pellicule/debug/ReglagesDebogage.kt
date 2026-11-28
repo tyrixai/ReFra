@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-28 v002 : interrupteur StrictMode
  * ============================================================
  */
 
@@ -38,6 +39,21 @@ object ReglagesDebogage {
             .getSharedPreferences(FICHIER_PREFERENCES, Context.MODE_PRIVATE)
             .edit { putBoolean(PREF_MODE_DEBOGAGE, actif) }
         Trace.definirModeDebogage(actif)
+    }
+
+    const val PREF_STRICTMODE = "PELLICULE_STRICTMODE"
+
+    /** StrictMode (build debug uniquement) : actif par défaut ; à couper pour mesurer la fluidité. */
+    fun lireStrictMode(context: Context): Boolean =
+        context.applicationContext
+            .getSharedPreferences(FICHIER_PREFERENCES, Context.MODE_PRIVATE)
+            .getBoolean(PREF_STRICTMODE, true)
+
+    /** Pris en compte au prochain lancement de l'appli. */
+    fun ecrireStrictMode(context: Context, actif: Boolean) {
+        context.applicationContext
+            .getSharedPreferences(FICHIER_PREFERENCES, Context.MODE_PRIVATE)
+            .edit { putBoolean(PREF_STRICTMODE, actif) }
     }
 }
 

@@ -8,6 +8,7 @@
  * Histo     :
  *   - 2026-11-25 v001 : création
  *   - 2026-11-25 v002 : révision, mode léger, fluidité, bouton Nouveautés
+ *   - 2026-11-28 v003 : interrupteurs compteur FPS et StrictMode
  * ============================================================
  */
 
@@ -47,6 +48,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -62,6 +64,7 @@ import com.dot.gallery.R
 import com.dot.gallery.ui.theme.GalleryTheme
 import fr.tyrix.pellicule.changelog.ChangeLogActivity
 import fr.tyrix.pellicule.debug.DonneesDiagnostic
+import fr.tyrix.pellicule.perf.CompteurFps
 import fr.tyrix.pellicule.perf.SurveillanceFluidite
 import fr.tyrix.pellicule.debug.ExportJournaux
 import fr.tyrix.pellicule.debug.InfosDiagnostic
@@ -163,6 +166,26 @@ private fun EcranDiagnostic(onRetour: () -> Unit) {
             }
             item {
                 CarteSection(stringResource(R.string.pellicule_diag_section_fluidite)) {
+                    var compteurFpsActif by remember { mutableStateOf(CompteurFps.lire(context)) }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.pellicule_diag_compteur_fps),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Switch(
+                            checked = compteurFpsActif,
+                            onCheckedChange = { nouvelleValeur ->
+                                CompteurFps.ecrire(context, nouvelleValeur)
+                                compteurFpsActif = nouvelleValeur
+                                Trace.etape(TAG_DIAGNOSTIC, "compteur FPS : $nouvelleValeur")
+                            }
+                        )
+                    }
                     if (instantane.fluidite.isEmpty()) {
                         Text(
                             text = stringResource(R.string.pellicule_diag_fluidite_vide),
@@ -265,6 +288,28 @@ private fun EcranDiagnostic(onRetour: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 4.dp)
                         )
+                        /* StrictMode : utile pour repérer les accès disque sur le thread UI,
+                           mais ralentit et fausse les mesures de fluidité. */
+                        var strictModeActif by remember { mutableStateOf(ReglagesDebogage.lireStrictMode(context)) }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 12.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.pellicule_diag_strictmode),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Switch(
+                                checked = strictModeActif,
+                                onCheckedChange = { nouvelleValeur ->
+                                    ReglagesDebogage.ecrireStrictMode(context, nouvelleValeur)
+                                    strictModeActif = nouvelleValeur
+                                    Trace.etape(TAG_DIAGNOSTIC, "StrictMode au prochain lancement : $nouvelleValeur")
+                                }
+                            )
+                        }
                     }
                 }
             }

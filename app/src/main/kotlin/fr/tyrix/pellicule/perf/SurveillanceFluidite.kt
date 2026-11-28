@@ -7,6 +7,8 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-28 v002 : critère de saccade aligné sur JankStats (durée > 2 × délai)
+ *   - 2026-11-28 v003 : alimentation du compteur FPS superposé
  * ============================================================
  */
 
@@ -41,8 +43,8 @@ data class StatsEcran(
 
 /**
  * Surveillance de fluidité sans dépendance : Android fournit, pour chaque image dessinée,
- * sa durée détaillée (FrameMetrics). Une image est « saccadée » si elle dépasse le délai
- * de l'écran (16,7 ms à 60 Hz), « gelée » au-delà de 700 ms.
+ * sa durée détaillée (FrameMetrics). Une image est « saccadée » si elle dépasse deux fois
+ * le délai de l'écran (33 ms à 60 Hz, critère de JankStats), « gelée » au-delà de 700 ms.
  *
  * Toutes les [DUREE_FENETRE_MS] ms, un résumé par écran part dans Logcat :
  * `[PELLICULE][FLUIDITE][N] écran=… : 312 images, 18 saccadées (5.8 %), p50 … p90 … p99 … pire …`
@@ -64,14 +66,20 @@ object SurveillanceFluidite {
     const val SEUIL_ALERTE_POURCENT = 10.0
     const val NB_MIN_FRAMES_RESUME = 30
     const val DELAI_IMAGE_60HZ_NS = 16_666_667L
+    /** Multiplicateur de JankStats (androidx) : saccade si l'image dure plus de 2 fois le délai. */
+    const val MULTIPLICATEUR_SACCADE = 2.0
     const val NANOS_PAR_MS = 1_000_000.0
     const val ECRAN_INCONNU = "inconnu"
+    const val PERIODE_FPS_MS = 1_000L
 
     private val threadMesures = HandlerThread("pellicule-fluidite").apply { start() }
     private val gestionnaireMesures = Handler(threadMesures.looper)
 
-    /** Fenêtre courante (5 s) : durées des images en ms, par écran. Accédée uniquement par threadMesures. */
-    private val dureesFenetre = HashMap<String, MutableList<Double>>()
+    /** Mesure d'une image de la fenêtre courante. */
+    private class Image(val dureeMs: Double, val saccadee: Boolean)
+
+    /** Fenêtre courante (5 s) : images par écran. Accédée uniquement par threadMesures. */
+    private val imagesFenetre = HashMap<String, MutableList<Image>>()
     private var debutFenetreMs = SystemClock.uptimeMillis()
 
     private val cumuls = ConcurrentHashMap<String, StatsEcran>()
@@ -87,11 +95,38 @@ object SurveillanceFluidite {
 
     private val ecouteurs = HashMap<Activity, Window.OnFrameMetricsAvailableListener>()
 
+    /** Compteurs de la seconde en cours pour le compteur FPS (thread de mesure uniquement). */
+    private var imagesSeconde = 0
+    private var saccadesSeconde = 0
+    private var debutSecondeMs = SystemClock.uptimeMillis()
+
+    /** Bat chaque seconde : publie FPS et saccades au bandeau, même sans nouvelle image. */
+    private val battementFps = object : Runnable {
+        override fun run() {
+            val maintenantMs = SystemClock.uptimeMillis()
+            val dureeMs = (maintenantMs - debutSecondeMs).coerceAtLeast(1L)
+            val imagesParSeconde = imagesSeconde * 1000.0 / dureeMs
+            val pourcentage = if (imagesSeconde == 0) 0.0 else saccadesSeconde * 100.0 / imagesSeconde
+            CompteurFps.publier(imagesParSeconde, pourcentage, ecranCourant)
+            imagesSeconde = 0
+            saccadesSeconde = 0
+            debutSecondeMs = maintenantMs
+            if (CompteurFps.actif) gestionnaireMesures.postDelayed(this, PERIODE_FPS_MS)
+        }
+    }
+
     /** Branché une fois au démarrage de l'application. */
     fun installer(application: Application) {
+        CompteurFps.initialiser(application)
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-            override fun onActivityResumed(activity: Activity) = brancher(activity)
-            override fun onActivityPaused(activity: Activity) = debrancher(activity)
+            override fun onActivityResumed(activity: Activity) {
+                CompteurFps.afficher(activity)
+                brancher(activity)
+            }
+            override fun onActivityPaused(activity: Activity) {
+                CompteurFps.masquer(activity)
+                debrancher(activity)
+            }
             override fun onActivityCreated(activity: Activity, etatSauve: Bundle?) = Unit
             override fun onActivityStarted(activity: Activity) = Unit
             override fun onActivityStopped(activity: Activity) = Unit
@@ -132,7 +167,11 @@ object SurveillanceFluidite {
     /* ---------------------------------------------------------- interne */
 
     private fun brancher(activity: Activity) {
-        if (!Trace.estActif || ecouteurs.containsKey(activity)) return
+        if (!(Trace.estActif || CompteurFps.actif) || ecouteurs.containsKey(activity)) return
+        if (CompteurFps.actif) {
+            gestionnaireMesures.removeCallbacks(battementFps)
+            gestionnaireMesures.postDelayed(battementFps, PERIODE_FPS_MS)
+        }
         val ecouteur = Window.OnFrameMetricsAvailableListener { _, mesures, _ ->
             traiterImage(activity, FrameMetrics(mesures))
         }
@@ -173,7 +212,9 @@ object SurveillanceFluidite {
         } else {
             DELAI_IMAGE_60HZ_NS
         }
-        val saccadee = dureeNs > delaiNs
+        val saccadee = dureeNs > delaiNs * MULTIPLICATEUR_SACCADE
+        imagesSeconde++
+        if (saccadee) saccadesSeconde++
         val gelee = dureeMs > SEUIL_GEL_MS
 
         cumuls.compute(ecran) { _, precedent ->
@@ -189,7 +230,7 @@ object SurveillanceFluidite {
         if (gelee) {
             Trace.alerte(TAG_FLUIDITE) { "image gelée sur $ecran : ${formater(dureeMs)} ms" }
         }
-        dureesFenetre.getOrPut(ecran) { ArrayList() }.add(dureeMs)
+        imagesFenetre.getOrPut(ecran) { ArrayList() }.add(Image(dureeMs, saccadee))
         publierFenetre(forcer = false)
     }
 
@@ -198,18 +239,18 @@ object SurveillanceFluidite {
         val maintenantMs = SystemClock.uptimeMillis()
         if (!forcer && maintenantMs - debutFenetreMs < DUREE_FENETRE_MS) return
         debutFenetreMs = maintenantMs
-        dureesFenetre.forEach { (ecran, durees) ->
-            if (durees.size < NB_MIN_FRAMES_RESUME && !forcer) return@forEach
-            if (durees.isEmpty()) return@forEach
-            val triees = durees.sorted()
-            val nbSaccadees = durees.count { duree -> duree > DELAI_IMAGE_60HZ_NS / NANOS_PAR_MS }
-            val pourcentage = nbSaccadees * 100.0 / durees.size
-            val resume = "écran=$ecran : ${durees.size} images, $nbSaccadees saccadées (${formater(pourcentage)} %)" +
+        imagesFenetre.forEach { (ecran, images) ->
+            if (images.size < NB_MIN_FRAMES_RESUME && !forcer) return@forEach
+            if (images.isEmpty()) return@forEach
+            val triees = images.map { image -> image.dureeMs }.sorted()
+            val nbSaccadees = images.count { image -> image.saccadee }
+            val pourcentage = nbSaccadees * 100.0 / images.size
+            val resume = "écran=$ecran : ${images.size} images, $nbSaccadees saccadées (${formater(pourcentage)} %)" +
                 ", p50 ${formater(centile(triees, 50))} ms, p90 ${formater(centile(triees, 90))} ms" +
                 ", p99 ${formater(centile(triees, 99))} ms, pire ${formater(triees.last())} ms"
             if (pourcentage > SEUIL_ALERTE_POURCENT) Trace.alerte(TAG_FLUIDITE, resume) else Trace.etape(TAG_FLUIDITE, resume)
         }
-        dureesFenetre.clear()
+        imagesFenetre.clear()
     }
 
     private fun centile(triees: List<Double>, rang: Int): Double =

@@ -18,6 +18,7 @@ if (-not (Test-Path $ADB_EXE)) {
     exit 1
 }
 
+Select-Appareil
 $ErrorActionPreference = 'Continue'
 $abiAppareil = "$(& $ADB_EXE shell getprop ro.product.cpu.abi 2>$null)".Trim()
 if ([string]::IsNullOrWhiteSpace($abiAppareil)) {

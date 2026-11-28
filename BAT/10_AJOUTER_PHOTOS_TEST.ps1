@@ -92,6 +92,7 @@ for ($numero = 1; $numero -le $NB_PHOTOS; $numero++) {
     if ($numero % 10 -eq 0) { Write-Etape "$numero / $NB_PHOTOS" }
 }
 
+Select-Appareil
 $ErrorActionPreference = 'Continue'
 $abiAppareil = "$(& $ADB_EXE shell getprop ro.product.cpu.abi 2>$null)".Trim()
 if ([string]::IsNullOrWhiteSpace($abiAppareil)) {

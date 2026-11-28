@@ -60,6 +60,9 @@
     <string name="pellicule_diag_fluidite_ligne" translatable="false">%1$d images · %2$s %% saccadées · pire %3$s ms</string>
     <string name="pellicule_diag_premiere_image" translatable="false">1re image %1$s ms</string>
 
+    <string name="pellicule_diag_compteur_fps" translatable="false">Compteur FPS à l\'écran (images/s et saccades, en haut à droite)</string>
+    <string name="pellicule_diag_strictmode" translatable="false">StrictMode (au prochain lancement) — à couper pour mesurer la fluidité</string>
+
     <string name="pellicule_changelog_titre" translatable="false">Nouveautés Pellicule</string>
     <string name="pellicule_changelog_base" translatable="false">Basé sur %1$s · révisions Pellicule, de la plus récente à la plus ancienne</string>
     <string name="pellicule_changelog_bouton" translatable="false">Nouveautés Pellicule</string>

@@ -15,6 +15,13 @@ android {
         }
         create("gplay") {
         }
+        /* PELLICULE 2026-11-28 : les dépendances externes (ex. jxl-coder-coil) ne publient que
+           debug/release : sans repli, aucun build de mesure ne peut être résolu */
+        configureEach {
+            matchingFallbacks += listOf("release")
+            /* PELLICULE 2026-11-28 : l'APK de test doit être signé pour s'installer (clé debug) */
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     flavorDimensions += listOf("abi")
     productFlavors {
@@ -48,6 +55,9 @@ android {
         targetSdk = 37
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        /* PELLICULE 2026-11-28 : l'appli a une dimension « ml » (WithML / NoML) absente de ce module :
+           on mesure la variante NoML (celle des scripts BAT) */
+        missingDimensionStrategy("ml", "NoML")
     }
 
     targetProjectPath = ":app"

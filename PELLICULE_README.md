@@ -121,6 +121,23 @@ adb shell run-as fr.tyrix.pellicule.debug ls -l files/logs
 adb shell run-as fr.tyrix.pellicule.debug cat files/logs/PELLICULE_LOG_2026_11_25.txt
 ```
 
+### 3.3 Fluidité et performances
+
+| Outil | Où | Ce qu'il montre |
+|---|---|---|
+| **Mode léger** (actif par défaut) | Réglages → Apparence, assistant de premier lancement | coupe flou, verre, transitions partagées ; animations instantanées |
+| **Compteur FPS** | Diagnostic → Fluidité | bandeau en haut à droite : images/s, % de saccades (vert < 5 %, orange < 15 %, rouge au-delà) |
+| **Logs `[FLUIDITE]`** | Logcat `tag:PELLICULE` | toutes les 5 s par écran : images, saccades, p50/p90/p99, pire image |
+| **Logs `[CHRONO]`** | Logcat | démarrage à froid (processus → 1re image), ouverture de chaque écran |
+| **Carte Fluidité** | Diagnostic | cumul par écran depuis le lancement |
+| **Tests automatisés** | `BAT\11_TESTS_PERF.bat` | démarrage à froid, défilement de la chronologie, ouverture d'une photo (Macrobenchmark) |
+
+Une image est comptée « saccadée » si elle dure plus de **2 fois** le délai de l'écran (33 ms à 60 Hz),
+comme JankStats et `dumpsys gfxinfo`. À l'arrêt, Android ne redessine rien : le compteur FPS tombe vers 0, c'est normal.
+
+**Pour mesurer sans biais** : couper StrictMode (Diagnostic, build debug), et surtout mesurer sur un build
+« benchmark » (c'est ce que fait `11_TESTS_PERF`) — un build debug est plusieurs fois plus lent qu'une release.
+
 ---
 
 ## 4. Construire
@@ -144,6 +161,17 @@ Vérification automatique : `BAT\00_VERIFIER_PREREQUIS.bat`.
 | `07_BUILD_RELEASE.bat` | APK release signé + vérification de la signature |
 | `08_OUVRIR_ANDROID_STUDIO.bat` | ouvre le projet dans Android Studio avec l'environnement Pellicule (Git Bash, `ANDROID_HOME`) — fermer Android Studio avant, sinon l'instance ouverte garde son ancien environnement |
 | `09_ARRETER_GRADLE.bat` | arrête les daemons Gradle |
+| `10_AJOUTER_PHOTOS_TEST.bat` | génère 50 photos JPEG (4 albums, dates EXIF étalées) et les pousse sur l'appareil |
+| `11_TESTS_PERF.bat` | tests de performance automatisés + rapport `BAT\RAPPORTS_PERF\PELLICULE_PERF_YYYY_MM_DD_…txt` comparé au précédent (code retour 2 si une mesure se dégrade de plus de 20 %) |
+| `12_GENERER_BASELINE_PROFILE.bat` | régénère le baseline profile (`app/src/release/generated/baselineProfiles/`) — à relancer après une fusion amont, de préférence sur un vrai téléphone |
+
+Les builds de mesure (`benchmark…`, `nonMinified…`) sont signés avec la clé **debug** : pas besoin du keystore
+release pour `11` et `12`, mais ces APK ne doivent jamais être distribués.
+
+**Cible et appareil** : `02` et `04` déduisent l'ABI de l'appareil branché (émulateur → `x86_64`, téléphone →
+`arm64-v8a`). Un APK arm64 sur un émulateur x86_64 tourne en traduction binaire : **très lent**. Si un téléphone
+ET un émulateur sont branchés, les scripts demandent lequel utiliser (variable `ANDROID_SERIAL`, comprise par adb
+et Gradle). Usage automatisé : variables `PELLICULE_ABI` et `PELLICULE_APPAREIL`.
 
 Journaux des scripts : `BAT\LOGS\` (ignoré par git). Variante par défaut : `arm64-v8a` sans modèles IA embarqués
 (`NoML` : les modèles se téléchargent depuis l'appli si besoin).

@@ -1,1 +1,9 @@
-<manifest />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PELLICULE 2026-11-28 : visibilité des paquets Pellicule mesurés (Android 11+), pour lire les
+     libellés des onglets dans les ressources de l'appli installée -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="fr.tyrix.pellicule.staging" />
+        <package android:name="fr.tyrix.pellicule" />
+    </queries>
+</manifest>

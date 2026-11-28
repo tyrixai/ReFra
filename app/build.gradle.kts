@@ -325,6 +325,15 @@ android {
             buildConfigField("Boolean", "ENABLE_INDEXING", "true")
             buildConfigField("Boolean", "ALLOW_INSECURE_TLS", "false")
         }
+        /* PELLICULE 2026-11-28 : builds de mesure générés par le plugin baselineprofile
+           (benchmark…, nonMinified…) : repli sur « release » pour les bibliothèques internes qui ne
+           connaissent que debug/release, et signature debug (builds locaux, jamais distribués :
+           pas besoin du keystore release pour lancer 11_TESTS_PERF). */
+        configureEach {
+            if (name.startsWith("benchmark") || name.startsWith("nonMinified")) {
+                matchingFallbacks += listOf("release")
+            }
+        }
     }
 
     compileOptions {
@@ -446,6 +455,18 @@ android {
         }
     }
 
+}
+
+/* PELLICULE 2026-11-28 : signature debug pour les builds de mesure (benchmark…, nonMinified…).
+   Le plugin baselineprofile recopie la signature release dans ces types de build ; on la remplace
+   ici, au niveau des variantes (étape de configuration la plus tardive). Builds locaux uniquement. */
+androidComponents {
+    onVariants(selector().all()) { variante ->
+        val typeBuild = variante.buildType.orEmpty()
+        if (typeBuild.startsWith("benchmark") || typeBuild.startsWith("nonMinified")) {
+            variante.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
+        }
+    }
 }
 
 room {

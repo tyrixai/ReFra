@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-28 v002 : révision r5
  * ============================================================
  */
 
@@ -29,10 +30,23 @@ data class VersionPellicule(
  */
 object ChangeLog {
 
-    const val REVISION_COURANTE = "r4"
+    const val REVISION_COURANTE = "r5"
     const val BASE_AMONT = "Gallery / ReFra 5.2.2"
 
     val VERSIONS: List<VersionPellicule> = listOf(
+        VersionPellicule(
+            revision = "r5",
+            date = "2026-11-28",
+            titre = "Mesures de fluidité fiables",
+            changements = listOf(
+                "Compteur FPS superposé (images/s et saccades en couleur), interrupteur dans Diagnostic",
+                "Saccades comptées comme Android (image plus longue que 2 fois le délai de l'écran)",
+                "StrictMode désactivable en debug pour mesurer sans biais",
+                "Tests de performance automatisés : démarrage, défilement, ouverture de photo, rapport comparé au précédent",
+                "Baseline profile régénéré sur le trajet complet (démarrage, chronologie, visionneuse)",
+                "Scripts : choix de l'appareil quand un téléphone et un émulateur sont branchés",
+            ),
+        ),
         VersionPellicule(
             revision = "r4",
             date = "2026-11-25",
