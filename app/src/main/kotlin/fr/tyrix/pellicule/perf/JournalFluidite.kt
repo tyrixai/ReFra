@@ -8,6 +8,7 @@
  * Histo     :
  *   - 2026-11-28 v001 : création
  *   - 2026-11-28 v002 : colonne vignettes_seules
+ *   - 2026-11-28 v003 : type BLOCAGE et colonne detail (détecteur de gel)
  * ============================================================
  */
 
@@ -17,6 +18,7 @@ import android.content.Context
 import android.os.Build
 import android.os.PowerManager
 import fr.tyrix.pellicule.changelog.ChangeLog
+import fr.tyrix.pellicule.leger.ModeLeger
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -39,12 +41,14 @@ object JournalFluidite {
     const val EXTENSION = ".csv"
     const val SEPARATEUR = ";"
     const val NB_JOURS_CONSERVES = 7L
+    const val LONGUEUR_DATE = 10
     const val TYPE_FENETRE = "FENETRE"
     const val TYPE_DEMARRAGE = "DEMARRAGE"
     const val TYPE_OUVERTURE = "OUVERTURE"
     const val TYPE_GEL = "GEL"
+    const val TYPE_BLOCAGE = "BLOCAGE"
     const val ENTETE = "horodatage;version;type;ecran;images;saccadees;pct_saccades;gelees;p50_ms;p90_ms;p99_ms;pire_ms;" +
-        "ui_moy_saccades_ms;sync_moy_saccades_ms;gpu_moy_saccades_ms;cause;mode_leger;thermique;duree_ms;vignettes_seules"
+        "ui_moy_saccades_ms;sync_moy_saccades_ms;gpu_moy_saccades_ms;cause;mode_leger;thermique;duree_ms;vignettes_seules;detail"
 
     private val FORMAT_DATE_FICHIER: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy_MM_dd")
     private val FORMAT_HORODATAGE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
@@ -94,7 +98,7 @@ object JournalFluidite {
                 TYPE_FENETRE, ecran, images.toString(), saccadees.toString(), formater(pourcentage),
                 gelees.toString(), formater(p50Ms), formater(p90Ms), formater(p99Ms), formater(pireMs),
                 formater(uiMoyenSaccadesMs), formater(syncMoyenSaccadesMs), formater(gpuMoyenSaccadesMs),
-                cause, modeLeger.toString(), etatThermique(), "", ModeVignettesSeules.actif.toString()
+                cause, modeLeger.toString(), etatThermique(), "", ModeVignettesSeules.actif.toString(), ""
             )
         )
     }
@@ -104,7 +108,18 @@ object JournalFluidite {
         ecrire(
             listOf(
                 type, ecran, "", "", "", "", "", "", "", "", "", "", "", "",
-                modeLeger.toString(), etatThermique(), formater(dureeMs), ModeVignettesSeules.actif.toString()
+                modeLeger.toString(), etatThermique(), formater(dureeMs), ModeVignettesSeules.actif.toString(), ""
+            )
+        )
+    }
+
+    /** Blocage du thread principal relevé par DetecteurGel : durée + fonction en cause (colonne detail). */
+    fun ecrireBlocage(ecran: String, dureeMs: Double, detail: String) {
+        ecrire(
+            listOf(
+                TYPE_BLOCAGE, ecran, "", "", "", "", "", "", "", "", "", "", "", "",
+                ModeLeger.actif.toString(), etatThermique(), formater(dureeMs),
+                ModeVignettesSeules.actif.toString(), detail
             )
         )
     }
@@ -117,9 +132,29 @@ object JournalFluidite {
             runCatching {
                 dossierLogs.mkdirs()
                 val fichier = File(dossierLogs, PREFIXE + LocalDate.now().format(FORMAT_DATE_FICHIER) + EXTENSION)
+                archiverSiEnteteAncien(fichier)
                 if (!fichier.exists()) fichier.writeText(ENTETE + "\n")
                 fichier.appendText(ligne + "\n")
             }
+        }
+    }
+
+    /** Vrai une fois l'en-tête du fichier du jour vérifié (une seule lecture par lancement). */
+    @Volatile
+    private var enteteVerifie = false
+
+    /**
+     * Une nouvelle version de l'appli peut ajouter des colonnes : si le fichier du jour a un ancien
+     * en-tête, il est renommé (…_avant_HHmmss.csv) pour que chaque fichier reste lisible tel quel.
+     */
+    private fun archiverSiEnteteAncien(fichier: File) {
+        if (enteteVerifie) return
+        enteteVerifie = true
+        if (!fichier.exists()) return
+        val entete = fichier.bufferedReader().use { lecteur -> lecteur.readLine() }
+        if (entete != ENTETE) {
+            val suffixe = "_avant_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("HHmmss"))
+            fichier.renameTo(File(fichier.parentFile, fichier.name.removeSuffix(EXTENSION) + suffixe + EXTENSION))
         }
     }
 
@@ -144,7 +179,7 @@ object JournalFluidite {
         dossierLogs.listFiles()
             ?.filter { fichier -> fichier.name.startsWith(PREFIXE) }
             ?.forEach { fichier ->
-                val partieDate = fichier.name.removePrefix(PREFIXE).removeSuffix(EXTENSION)
+                val partieDate = fichier.name.removePrefix(PREFIXE).take(LONGUEUR_DATE)  /* aussi les fichiers « _avant_ » */
                 val dateFichier = runCatching { LocalDate.parse(partieDate, FORMAT_DATE_FICHIER) }.getOrNull()
                 if (dateFichier != null && dateFichier.isBefore(dateLimite)) fichier.delete()
             }

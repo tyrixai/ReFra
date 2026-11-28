@@ -8,6 +8,7 @@
  * Histo     :
  *   - 2026-11-28 v001 : creation
  *   - 2026-11-28 v002 : separation avec / sans option vignettes seules
+ *   - 2026-11-28 v003 : section blocages du thread principal (DetecteurGel)
  * ============================================================
 #>
 
@@ -87,6 +88,25 @@ if ($demarrages) { $rapport.Add(('Demarrages a froid : {0} mesure(s), mediane {1
 foreach ($groupe in ($lignes | Where-Object { $_.type -eq 'OUVERTURE' } | Group-Object ecran)) {
     $durees = $groupe.Group | ForEach-Object { ConvertTo-Nombre $_.duree_ms } | Sort-Object
     $rapport.Add(('Ouverture {0,-24} : {1} fois, mediane {2:0} ms, max {3:0} ms' -f $groupe.Name, $durees.Count, $durees[[int](($durees.Count - 1) / 2)], $durees[-1]))
+}
+
+<# ---------- Blocages du thread principal (DetecteurGel) ---------- #>
+$blocages = @($lignes | Where-Object { $_.type -eq 'BLOCAGE' })
+$rapport.Add('')
+if ($blocages.Count -eq 0) {
+    $rapport.Add('Blocages du thread principal : aucun releve (detecteur absent de cette version, ou aucun blocage > 200 ms).')
+} else {
+    $totalBloque = ($blocages | ForEach-Object { ConvertTo-Nombre $_.duree_ms } | Measure-Object -Sum).Sum
+    $rapport.Add(('Blocages du thread principal (> 200 ms) : {0} blocage(s), {1:0.0} s au total. Fonctions en cause :' -f $blocages.Count, ($totalBloque / 1000)))
+    $rapport.Add(('  {0,-58} {1,6} {2,9} {3,8}  {4}' -f 'Fonction de l''appli (Classe.methode:ligne)', 'Nb', 'Total ms', 'Max ms', 'Ecrans'))
+    $parFonction = $blocages | Group-Object { if ($_.detail -match '^appli=(.+?) \(\d+/\d+\)') { $matches[1] } else { '?' } } |
+        Sort-Object { ($_.Group | ForEach-Object { ConvertTo-Nombre $_.duree_ms } | Measure-Object -Sum).Sum } -Descending
+    foreach ($groupe in ($parFonction | Select-Object -First 15)) {
+        $durees = $groupe.Group | ForEach-Object { ConvertTo-Nombre $_.duree_ms }
+        $ecrans = ($groupe.Group | Select-Object -ExpandProperty ecran -Unique) -join ','
+        $rapport.Add(('  {0,-58} {1,6} {2,9:0} {3,8:0}  {4}' -f $groupe.Name, $groupe.Count, ($durees | Measure-Object -Sum).Sum, ($durees | Measure-Object -Maximum).Maximum, $ecrans))
+    }
+    $rapport.Add('  (pile complete de chaque blocage : PELLICULE_LOG_*.txt, lignes [GEL])')
 }
 $rapport.Add('')
 $rapport.Add('Lecture : Sacc.% = images plus longues que 2 x le delai de l''ecran ; p50/p90/p99/Pire en ms ;')

@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-28
  * Histo     :
  *   - 2026-11-28 v001 : création
+ *   - 2026-11-28 v002 : taille fixe (ne provoque plus de mise en page de la fenêtre chaque seconde)
  * ============================================================
  */
 
@@ -88,13 +89,20 @@ object CompteurFps {
             val remplissage = (REMPLISSAGE_DP * densite).toInt()
             setPadding(remplissage * 2, remplissage, remplissage * 2, remplissage)
             text = "FPS --"
+            isSingleLine = true
             isClickable = false
             isFocusable = false
             importantForAccessibility = TextView.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
+        /* Taille FIXE, calculée pour le texte le plus long : avec une taille « wrap_content »,
+           chaque changement de texte (1 fois/s) demanderait une nouvelle mise en page de toute la
+           fenêtre (y compris la grille Compose) et fausserait la mesure. Avec une taille fixe,
+           TextView se contente de redessiner sa petite zone. */
+        val largeurTexte = bandeau.paint.measureText(texteLePlusLong()).toInt()
+        val hauteurTexte = bandeau.paint.fontMetricsInt.let { metriques -> metriques.bottom - metriques.top }
         val disposition = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+            largeurTexte + bandeau.paddingLeft + bandeau.paddingRight,
+            hauteurTexte + bandeau.paddingTop + bandeau.paddingBottom,
             Gravity.TOP or Gravity.END
         ).apply {
             topMargin = (MARGE_HAUT_DP * densite).toInt()
@@ -113,13 +121,7 @@ object CompteurFps {
     /** Appelé chaque seconde depuis le thread de mesure. */
     fun publier(imagesParSeconde: Double, pourcentageSaccades: Double, ecran: String) {
         if (!actif) return
-        val texte = String.format(
-            Locale.ROOT,
-            "FPS %4.1f · saccades %4.1f %% · %s",
-            imagesParSeconde,
-            pourcentageSaccades,
-            ecran.take(22)
-        )
+        val texte = formater(imagesParSeconde, pourcentageSaccades, ecran)
         val couleur = when {
             pourcentageSaccades >= SEUIL_ROUGE_POURCENT -> COULEUR_ROUGE
             pourcentageSaccades >= SEUIL_ORANGE_POURCENT -> COULEUR_ORANGE
@@ -132,6 +134,20 @@ object CompteurFps {
             }
         }
     }
+
+    /** Largeurs fixes (police à chasse fixe) : le texte garde toujours la même longueur. */
+    private fun formater(imagesParSeconde: Double, pourcentageSaccades: Double, ecran: String): String =
+        String.format(
+            Locale.ROOT,
+            "FPS %5.1f · sacc. %5.1f %% · %-${LONGUEUR_NOM_ECRAN}s",
+            imagesParSeconde.coerceAtMost(999.9),
+            pourcentageSaccades.coerceAtMost(100.0),
+            ecran.take(LONGUEUR_NOM_ECRAN)
+        )
+
+    private fun texteLePlusLong(): String = formater(999.9, 100.0, "W".repeat(LONGUEUR_NOM_ECRAN))
+
+    const val LONGUEUR_NOM_ECRAN = 16
 }
 
 /* §==========§ FIN CompteurFps.kt §==========§ */

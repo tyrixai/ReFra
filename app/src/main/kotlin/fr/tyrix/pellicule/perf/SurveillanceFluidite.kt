@@ -9,6 +9,7 @@
  *   - 2026-11-25 v001 : création
  *   - 2026-11-28 v002 : critère de saccade aligné sur JankStats (durée > 2 × délai)
  *   - 2026-11-28 v003 : alimentation du compteur FPS superposé
+ *   - 2026-11-28 v005 : alimente le détecteur de gel (écran affiché, premier plan)
  *   - 2026-11-28 v004 : journal hors ligne (JournalFluidite) et décomposition interface / envoi GPU / GPU
  * ============================================================
  */
@@ -129,10 +130,12 @@ object SurveillanceFluidite {
         JournalFluidite.initialiser(application)
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
+                DetecteurGel.premierPlan = true
                 CompteurFps.afficher(activity)
                 brancher(activity)
             }
             override fun onActivityPaused(activity: Activity) {
+                DetecteurGel.premierPlan = false
                 CompteurFps.masquer(activity)
                 debrancher(activity)
             }
@@ -143,6 +146,10 @@ object SurveillanceFluidite {
             override fun onActivityDestroyed(activity: Activity) = Unit
         })
     }
+
+    /** Écran affiché (route de navigation), lu par le détecteur de gel. */
+    val ecranAffiche: String
+        get() = ecranCourant
 
     /** Appelé par la navigation (AppLog.setScreen) à chaque changement de route. */
     fun changementEcran(route: String?) {

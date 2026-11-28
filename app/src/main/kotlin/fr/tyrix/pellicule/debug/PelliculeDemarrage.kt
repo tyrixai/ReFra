@@ -9,6 +9,7 @@
  *   - 2026-11-25 v001 : création
  *   - 2026-11-25 v002 : surveillance de fluidité (FrameMetrics)
  *   - 2026-11-28 v003 : StrictMode désactivable (écran Diagnostic)
+ *   - 2026-11-28 v004 : détecteur de gel du thread principal
  * ============================================================
  */
 
@@ -34,6 +35,7 @@ object PelliculeDemarrage {
         GestionnaireCrash.installer(application)
         SurveillanceFluidite.installer(application)
         fr.tyrix.pellicule.perf.ModeVignettesSeules.initialiser(application)
+        fr.tyrix.pellicule.perf.DetecteurGel.demarrer()
         if (BuildConfig.DEBUG && ReglagesDebogage.lireStrictMode(application)) {
             activerStrictMode()
         }

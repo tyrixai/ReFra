@@ -59,6 +59,8 @@ object ChangeLog {
                 "Fichier LOG_COMMIT.md : historique des commits Pellicule (script 15_GENERER_LOG_COMMIT)",
                 "Tests automatiques de l'affichage des nouveautés (script 16_TESTS_NOUVEAUTES)",
                 "Expérience « vignettes seules » (Diagnostic) : la grille n'utilise que le cache de vignettes, sans lire les photos",
+                "Détecteur de gel : chaque blocage du thread principal de plus de 200 ms est noté avec la fonction en cause",
+                "Compteur FPS à taille fixe : il ne provoque plus de remise en page de l'écran chaque seconde",
             ),
         ),
         VersionPellicule(
