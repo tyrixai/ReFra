@@ -64,7 +64,9 @@ native_prepare_source() {
             fi
             download="$(mktemp "$download_dir/.$key-$expected_sha.XXXXXX")"
             echo "==> Downloading $key"
-            if ! curl -fsSL "$url" -o "$download"; then
+            # PELLICULE 2026-11-29 : 5 tentatives espacées (un 500 ponctuel de download.osgeo.org a
+            # fait échouer la CI) ; l'empreinte SHA-256 reste vérifiée juste après.
+            if ! curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 "$url" -o "$download"; then
                 rm -f "$download"
                 exit 1
             fi

@@ -7,6 +7,7 @@
 # Créé le   : 2026-11-29
 # Histo     :
 #   - 2026-11-29 v001 : création (inspiré des workflows amont 5.2.2 retirés à l'étape A)
+#   - 2026-11-29 v002 : cache des archives sources natives (téléchargements vérifiés par SHA-256)
 # ============================================================
 
 name: Pellicule CI
@@ -55,6 +56,16 @@ jobs:
           chmod +x ./gradlew
           echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" >> gradle.properties
           echo "org.gradle.workers.max=2" >> gradle.properties
+
+      # Archives sources des bibliothèques natives (build/native-downloads, imposé par
+      # app/build.gradle.kts) : la clé suit les scripts (versions + SHA-256),
+      # donc un changement de version invalide le cache. Évite de dépendre des serveurs amont.
+      - name: Cache des sources natives
+        uses: actions/cache@v4
+        with:
+          path: build/native-downloads
+          key: native-src-${{ hashFiles('scripts/native/**') }}
+          restore-keys: native-src-
 
       # Les bibliothèques natives (libheif, x265, LibRaw...) sont compilées par Gradle
       # avant CMake : c'est l'étape la plus longue.
