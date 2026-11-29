@@ -8,6 +8,7 @@
 # Histo     :
 #   - 2026-11-29 v001 : création (inspiré des workflows amont 5.2.2 retirés à l'étape A)
 #   - 2026-11-29 v002 : cache des archives sources natives (téléchargements vérifiés par SHA-256)
+#   - 2026-11-29 v003 : pas de build pour une PR qui ne touche que des fichiers Markdown
 # ============================================================
 
 name: Pellicule CI
@@ -15,6 +16,10 @@ name: Pellicule CI
 on:
   pull_request:
     branches: [pellicule/main]
+    # Une PR 100 % Markdown (LOG_COMMIT.md, README...) ne déclenche pas les ~12 min de build.
+    # Si ce check devient obligatoire (protection de branche), une telle PR resterait « en attente ».
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 concurrency:
