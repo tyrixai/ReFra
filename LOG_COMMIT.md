@@ -1,15 +1,22 @@
 # Pellicule - LOG_COMMIT
 
 Version courante : **5.2.2-p10** (versionCode 52210) - base amont Gallery 5.2.2
-Genere le 2026-11-28 18:39 par `BAT\15_GENERER_LOG_COMMIT.bat` - ne pas modifier a la main.
+Genere le 2026-11-29 13:38 par `BAT\15_GENERER_LOG_COMMIT.bat` - ne pas modifier a la main.
 
 Le hash court (colonne Commit) est celui affiche dans l'application (Nouveautes Pellicule, Diagnostic) et ecrit dans les journaux.
 
+
+## 2026-11-29
+
+| Commit | Message |
+|---|---|
+| `b3491c9a` | Traduction fr/en/es (anglais par défaut, langue choisie dans Android) |
 
 ## 2026-11-28
 
 | Commit | Message |
 |---|---|
+| `88566d16` | LOG_COMMIT.md mis à jour |
 | `2b12e6dc` | 5.2.2-p10 : grosses bibliothèques plus fluides (profileur intégré) |
 | `533521de` | Build staging mesurable (signature debug, Trace actif, journaux lisibles par adb) |
 | `549efdb1` | LOG_COMMIT.md mis à jour |
