@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ReFra</string>
     <string name="app_name_gallery">Gallery</string>
     <string name="change_app_name">App name</string>
     <string name="change_app_name_summary">Change the app name shown on your launcher</string>
@@ -57,7 +56,7 @@
     <string name="open_externally">Open externally</string>
     <string name="no_map_app">No app available to show the location</string>
     <string name="app_dev">by %s</string>
-    <string name="app_dev_name">IacobIonut01</string>
+    <string name="app_dev_name">Tyrix</string>
     <string name="donate">Donate</string>
     <string name="github">Github</string>
     <string name="donate_button_cd">Donate Button</string>
@@ -439,7 +438,7 @@
     <string name="vault_notification_channel_name">Vault Operations</string>
     <string name="vault_notification_channel_description">Progress of encryption / decryption tasks</string>
     <string name="decrypt_vault">Decrypt Vault</string>
-    <string name="restore_vault_summary">The current vault and its content will be decrypted and restored.\nThis action will make your content accessible again in the ReFra.</string>
+    <string name="restore_vault_summary">The current vault and its content will be decrypted and restored.\nThis action will make your content accessible again in the Pellicule.</string>
     <string name="restore_vault_title">Confirm Decryption?</string>
     <string name="yes">Yes</string>
     <string name="vault_deletion_title">Confirm Deletion?</string>
@@ -824,11 +823,11 @@
     <string name="help_title">Help &amp; tips</string>
     <string name="help_summary">Tutorials, tips, and what\'s new</string>
     <string name="help_whats_new">What\'s new</string>
-    <string name="help_whats_new_subtitle">Discover the latest Gallery features</string>
+    <string name="help_whats_new_subtitle">Discover the latest Pellicule features</string>
     <string name="help_whats_new_in_version">What\'s new in v%s</string>
     <string name="help_explore_whats_new">Explore what\'s new</string>
     <string name="help_get_started">Get started</string>
-    <string name="help_make_most">Make the most of Gallery</string>
+    <string name="help_make_most">Make the most of Pellicule</string>
     <string name="help_explore_tips">Explore more tips</string>
     <string name="help_done">Done</string>
     <string name="help_open_settings">Open settings</string>
@@ -932,7 +931,7 @@
     <string name="backup_encrypt_header">Encryption</string>
     <string name="backup_restore_header">Choose what to restore</string>
     <string name="backup_restore">Restore</string>
-    <string name="backup_made_with_version">Created with ReFra %1$s</string>
+    <string name="backup_made_with_version">Created with Pellicule %1$s</string>
     <string name="backup_empty">This backup doesn\'t contain any restorable data.</string>
     <string name="backup_items_count">%1$d items</string>
     <string name="backup_pick_file_prompt">Choose a backup file to restore from.</string>
@@ -1432,7 +1431,7 @@
     <string name="setup_media_access_limited">Выбраныя фота і відэа</string>
     <string name="setup_permission_not_granted">Не дадзена</string>
     <string name="setup_permission_optional_not_granted">Неабавязкова · Не дадзена</string>
-    <string name="setup_reason_media_location_optional"><![CDATA[Неабавязкова. Дазваляе ReFra чытаць даныя GPS, убудаваныя ў фота і відэа, для карты і звестак пра месцазнаходжанне. Калі прапусціць гэты крок, галерэя працягне працаваць.]]></string>
+    <string name="setup_reason_media_location_optional"><![CDATA[Неабавязкова. Дазваляе Pellicule чытаць даныя GPS, убудаваныя ў фота і відэа, для карты і звестак пра месцазнаходжанне. Калі прапусціць гэты крок, галерэя працягне працаваць.]]></string>
     <string name="smart_scan_notification_channel">Умное сканирование</string>
     <string name="smart_scan_notification_title">Сканирование медиа</string>
     <string name="smart_scan_notification_stage_progress">%1$s · %2$d из %3$d · %4$d%% всего</string>
@@ -1451,7 +1450,7 @@
     <string name="album_delete_confirm_summary">Все элементы в этом альбоме будут удалены навсегда. Это нельзя отменить.</string>
     <string name="map_appearance_header">Карта</string>
     <string name="map_appearance_title">Вид карты</string>
-    <string name="map_appearance_description">Выберите, будет ли карта следовать внешнему виду ReFra или всегда использовать яркие или тёмные цвета карты.</string>
+    <string name="map_appearance_description">Выберите, будет ли карта следовать внешнему виду Pellicule или всегда использовать яркие или тёмные цвета карты.</string>
     <string name="map_appearance_system">Следовать внешнему виду приложения</string>
     <string name="map_appearance_light">Светлый</string>
     <string name="map_appearance_dark">Тёмный</string>
@@ -1542,7 +1541,7 @@
     <string name="disable_smoothing_summary">Отображать четкие квадратные пиксели при увеличении вместо размытых сглаженных изображений</string>
     <string name="disable_smoothing_description">При включении изображения масштабируются с использованием метода ближайшего соседа, так что при увеличении пиксельной графики пиксели остаются четкими и резкими, а не размытыми. Оставьте выключенным для плавного масштабирования фотографий.</string>
     <string name="remove_metadata">Удалить метаданные</string>
-    <string name="remove_metadata_warning">Оригинальный файл будет заменен только после проверки без потерь и очищенной версии. Если замена не удастся, ReFra восстанавливает оригинал.</string>
+    <string name="remove_metadata_warning">Оригинальный файл будет заменен только после проверки без потерь и очищенной версии. Если замена не удастся, Pellicule восстанавливает оригинал.</string>
     <string name="metadata_mode_location">Только местоположение</string>
     <string name="metadata_mode_location_description">Удаляет координаты, высоту, названия мест, направления и GPS-метки времени.</string>
     <string name="metadata_mode_privacy">Связано с конфиденциальностью</string>
@@ -1889,7 +1888,7 @@
     <string name="cloud_net_wifi_blank_summary">Сеть отсутствует — переключение отключено</string>
     <string name="cloud_net_wifi_pick_none">Не установлено</string>
     <string name="change_app_logo">Логотип приложения</string>
-    <string name="change_app_logo_summary">Переключение между значком запуска галереи ReFra и классическим значком</string>
+    <string name="change_app_logo_summary">Переключение между значком запуска галереи Pellicule и классическим значком</string>
     <string name="app_logo_description">Выберите значок запуска, используемый на главном экране и в меню приложений. Приложение перезапустится для применения изменений.</string>
     <string name="setup_step_progress">Шаг %1$d из %2$d</string>
     <string name="setup_continue">Продолжить</string>
@@ -1897,12 +1896,12 @@
     <string name="setup_grant_permissions">Предоставить разрешения</string>
     <string name="setup_welcome_subtitle">Ваша личная галерея на устройстве</string>
     <string name="setup_permissions_title">Разрешения</string>
-    <string name="setup_permissions_subtitle">ReFra использует только то, что необходимо для отображения и управления вашими медиафайлами. Нажмите на разрешение, чтобы узнать, почему оно требуется.</string>
+    <string name="setup_permissions_subtitle">Pellicule использует только то, что необходимо для отображения и управления вашими медиафайлами. Нажмите на разрешение, чтобы узнать, почему оно требуется.</string>
     <string name="setup_permission_used_for">Используется для:</string>
     <string name="permission_local_network_title">Прямой локальный доступ к сети</string>
-    <string name="setup_reason_local_network">Необязательно. Предоставляйте это только тогда, когда ReFra подключается напрямую к серверу в вашей текущей сети.</string>
+    <string name="setup_reason_local_network">Необязательно. Предоставляйте это только тогда, когда Pellicule подключается напрямую к серверу в вашей текущей сети.</string>
     <string name="local_network_permission_dialog_title">Разрешить прямой доступ к локальной сети?</string>
-    <string name="local_network_permission_dialog_message">Этот сервер разрешается как устройство в вашей текущей локальной сети. Android требует разрешение перед тем, как ReFra сможет подключиться к нему напрямую.</string>
+    <string name="local_network_permission_dialog_message">Этот сервер разрешается как устройство в вашей текущей локальной сети. Android требует разрешение перед тем, как Pellicule сможет подключиться к нему напрямую.</string>
     <string name="local_network_permission_not_now">Не сейчас</string>
     <string name="setup_reason_read_images"><![CDATA[Отображение ваших фотографий на хронологической ленте, в альбомах и просмотрщике. Без этого галерея останется пустой.]]></string>
     <string name="setup_reason_read_videos"><![CDATA[Отображение и воспроизведение ваших видео на хронологической ленте, в альбомах и просмотрщике.]]></string>

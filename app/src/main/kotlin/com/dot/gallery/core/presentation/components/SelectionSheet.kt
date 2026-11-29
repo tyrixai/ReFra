@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.tyrix.pellicule.perf.collecterParReference
 import com.dot.gallery.R
 import com.dot.gallery.core.LocalMediaDistributor
 import com.dot.gallery.core.LocalMediaHandler
@@ -153,7 +154,9 @@ fun <T : Media> BoxScope.SelectionSheet(
     currentVault: Vault? = null,
     extraBottomActions: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val albumsState = LocalMediaDistributor.current.albumsFlow.collectAsStateWithLifecycle()
+    /* PELLICULE 2026-11-28 : albums, métadonnées et liste des médias reçus par référence (sans
+       comparaison profonde sur le thread principal : MediaState.equals relevé jusqu'à 2,3 s) */
+    val albumsState = LocalMediaDistributor.current.albumsFlow.collecterParReference()
     val selector = LocalMediaSelector.current
     val isSelectionActive by selector.isSelectionActive.collectAsStateWithLifecycle()
 
@@ -199,17 +202,13 @@ fun <T : Media> BoxScope.SelectionSheet(
     var hideTargetVault by remember { mutableStateOf<Vault?>(null) }
     val vaults = vaultViewModel.vaultState.collectAsStateWithLifecycle()
     var showInfoSheet by rememberSaveable { mutableStateOf(false) }
-    val metadataState = LocalMediaDistributor.current.metadataFlow.collectAsStateWithLifecycle(
-        initialValue = MediaMetadataState()
-    )
+    val metadataState = LocalMediaDistributor.current.metadataFlow.collecterParReference(MediaMetadataState())
     // The fullest, unfiltered media source. The display list passed in
     // (allMedia/selectedMedia) can transiently lose items (e.g. cloud media
     // re-emitting), which would orphan an active selection and silently no-op
     // the hide. Resolving from the raw selector ids against this broader source
     // keeps local selections intact regardless of what the screen currently shows.
-    val timelineMediaState = LocalMediaDistributor.current.timelineMediaFlow.collectAsStateWithLifecycle(
-        initialValue = MediaState<Media.UriMedia>()
-    )
+    val timelineMediaState = LocalMediaDistributor.current.timelineMediaFlow.collecterParReference(MediaState<Media.UriMedia>())
     // Resolve the currently selected ids to hideable (non-cloud) URIs, using the
     // fullest available media so a changed display list can't drop the target.
     // Cloud items are skipped because their remote URIs can't be vault-encrypted.

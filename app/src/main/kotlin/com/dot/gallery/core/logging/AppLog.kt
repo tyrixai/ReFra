@@ -212,6 +212,8 @@ object AppLog {
 
     fun setScreen(route: String?) {
         currentScreen = route
+        /* PELLICULE 2026-11-25 : chrono d'ouverture d'écran et fluidité rattachée à l'écran */
+        fr.tyrix.pellicule.perf.SurveillanceFluidite.changementEcran(route)
     }
 
     private fun sessionStart() {
@@ -422,7 +424,10 @@ object AppLog {
     fun clearLogs() {
         closeWriter()
         runCatching {
-            logsDir.listFiles()?.forEach { it.delete() }
+            /* PELLICULE 2026-11-25 : ne pas effacer les journaux Pellicule (PELLICULE_*), gérés à part */
+            logsDir.listFiles()
+                ?.filterNot { fichier -> fichier.name.startsWith(fr.tyrix.pellicule.debug.JournalPersistant.PREFIXE_FICHIERS) }
+                ?.forEach { fichier -> fichier.delete() }
         }
         sessionFile = File(logsDir, "$SESSION_PREFIX${sessionId}$SESSION_SUFFIX")
         _recentEntries.value = emptyList()
@@ -433,7 +438,12 @@ object AppLog {
     /** Deletes the whole log store. Used when developer mode is disabled. */
     fun wipe() {
         closeWriter()
-        runCatching { logsDir.deleteRecursively() }
+        /* PELLICULE 2026-11-25 : on efface tout le dossier SAUF les journaux Pellicule (PELLICULE_*) */
+        runCatching {
+            logsDir.listFiles()
+                ?.filterNot { fichier -> fichier.name.startsWith(fr.tyrix.pellicule.debug.JournalPersistant.PREFIXE_FICHIERS) }
+                ?.forEach { fichier -> fichier.deleteRecursively() }
+        }
         logsDir.mkdirs()
         sessionFile = File(logsDir, "$SESSION_PREFIX$sessionId$SESSION_SUFFIX")
         _recentEntries.value = emptyList()

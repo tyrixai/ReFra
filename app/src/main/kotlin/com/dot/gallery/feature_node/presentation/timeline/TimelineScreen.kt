@@ -6,6 +6,8 @@
 package com.dot.gallery.feature_node.presentation.timeline
 
 import androidx.compose.animation.AnimatedContentScope
+/* PELLICULE 2026-11-28 : réception par référence des cartes souvenirs */
+import fr.tyrix.pellicule.perf.collecterParReference
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -308,7 +310,8 @@ fun TimelineScreen(
 
     // Story Cards
     val storyCards = if (storyCardsViewModel != null) {
-        storyCardsViewModel.allCards.collectAsStateWithLifecycle().value
+        /* PELLICULE 2026-11-28 : réception par référence (pas de comparaison des cartes sur le thread principal) */
+        storyCardsViewModel.allCards.collecterParReference().value
     } else {
         emptyList()
     }

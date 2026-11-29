@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,7 +66,6 @@ import androidx.compose.ui.unit.sp
 import com.dot.gallery.BuildConfig
 import com.dot.gallery.R
 import com.dot.gallery.core.presentation.components.DragHandle
-import com.dot.gallery.feature_node.presentation.support.SupportSheet
 import com.dot.gallery.feature_node.presentation.util.rememberAppBottomSheetState
 import com.dot.gallery.ui.theme.GalleryTheme
 import kotlinx.coroutines.launch
@@ -85,10 +86,7 @@ fun SettingsAppHeader(
     )
     val appDeveloper = stringResource(R.string.app_dev, stringResource(R.string.app_dev_name))
 
-    val donateImage = painterResource(id = R.drawable.ic_donate)
-    val donateTitle = stringResource(R.string.donate)
-    val donateContentDesc = stringResource(R.string.donate_button_cd)
-
+    /* PELLICULE 2026-11-25 : bouton Don et SupportSheet retirés (services de l'auteur d'origine) */
     val githubImage = painterResource(id = R.drawable.ic_github)
     val githubTitle = stringResource(R.string.github)
     val githubContentDesc = stringResource(R.string.github_button_cd)
@@ -96,9 +94,6 @@ fun SettingsAppHeader(
 
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
-    val supportState = rememberAppBottomSheetState()
-
-    SupportSheet(state = supportState)
 
     val colorPrimary = MaterialTheme.colorScheme.primaryContainer
     val colorTertiary = MaterialTheme.colorScheme.tertiaryContainer
@@ -233,10 +228,12 @@ fun SettingsAppHeader(
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
+                        /* PELLICULE 2026-11-25 : 7 appuis sur la version → écran Diagnostic */
                         modifier = Modifier
                             .graphicsLayer {
                                 translationX = 6.0f
                             }
+                            .then(fr.tyrix.pellicule.diagnostic.rememberSeptAppuisDiagnostic())
                             .holdToUnlock(
                                 enabled = developerModeEnabled,
                                 onUnlocked = onDeveloperUnlocked,
@@ -261,35 +258,30 @@ fun SettingsAppHeader(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            /* PELLICULE 2026-11-25 : mention du projet d'origine (licence Apache-2.0) */
+            Text(
+                text = stringResource(R.string.pellicule_based_on),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(24.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                /* PELLICULE 2026-11-25 : bouton Don remplacé par « Nouveautés Pellicule » ; le bouton GitHub ouvre le dépôt d'origine (attribution) */
+                val contextePellicule = androidx.compose.ui.platform.LocalContext.current
                 Button(
-                    onClick = {
-                        scope.launch {
-                            supportState.show()
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = .12f),
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = .12f),
-                    ),
+                    onClick = { fr.tyrix.pellicule.changelog.ChangeLogActivity.ouvrir(contextePellicule) },
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 52.dp)
                         .weight(1f)
-                        .semantics {
-                            contentDescription = donateContentDesc
-                        }
                 ) {
-                    Icon(painter = donateImage, contentDescription = null)
+                    Icon(imageVector = Icons.Outlined.NewReleases, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = donateTitle)
+                    Text(text = stringResource(R.string.pellicule_changelog_bouton))
                 }
                 Button(
                     onClick = { uriHandler.openUri(githubUrl) },
@@ -324,10 +316,7 @@ fun SettingsAppHeaderCompact(
     developerModeEnabled: Boolean = false,
     onDeveloperUnlocked: () -> Unit = {},
 ) {
-    val donateImage = painterResource(id = R.drawable.ic_donate)
-    val donateTitle = stringResource(R.string.donate)
-    val donateContentDesc = stringResource(R.string.donate_button_cd)
-
+    /* PELLICULE 2026-11-25 : bouton Don et SupportSheet retirés (services de l'auteur d'origine) */
     val githubImage = painterResource(id = R.drawable.ic_github)
     val githubTitle = stringResource(R.string.github)
     val githubContentDesc = stringResource(R.string.github_button_cd)
@@ -335,9 +324,6 @@ fun SettingsAppHeaderCompact(
 
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
-    val supportState = rememberAppBottomSheetState()
-
-    SupportSheet(state = supportState)
 
     val appVersion = stringResource(
         R.string.version_build_format,
@@ -425,27 +411,25 @@ fun SettingsAppHeaderCompact(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                /* PELLICULE 2026-11-25 : bouton Don remplacé par « Nouveautés Pellicule » ; le bouton GitHub ouvre le dépôt d'origine (attribution) */
+                val contextePellicule = androidx.compose.ui.platform.LocalContext.current
                 FilledTonalButton(
-                    onClick = {
-                        scope.launch {
-                            supportState.show()
-                        }
-                    },
+                    onClick = { fr.tyrix.pellicule.changelog.ChangeLogActivity.ouvrir(contextePellicule) },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
-                        .semantics {
-                            contentDescription = donateContentDesc
-                        }
                 ) {
                     Icon(
-                        painter = donateImage,
+                        imageVector = Icons.Outlined.NewReleases,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(text = donateTitle, style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = stringResource(R.string.pellicule_changelog_bouton),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
                 FilledTonalButton(
                     onClick = { uriHandler.openUri(githubUrl) },

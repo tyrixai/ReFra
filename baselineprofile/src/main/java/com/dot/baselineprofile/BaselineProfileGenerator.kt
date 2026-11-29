@@ -3,6 +3,10 @@ package com.dot.baselineprofile
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,28 +37,50 @@ class BaselineProfileGenerator {
     @get:Rule
     val rule = BaselineProfileRule()
 
+    /* PELLICULE 2026-11-28 : paquet du build « nonMinifiedRelease » (fr.tyrix.pellicule), surchargeable
+       par l'argument d'instrumentation pelliculePaquet */
+    private val paquetCible: String =
+        InstrumentationRegistry.getArguments().getString("pelliculePaquet") ?: "fr.tyrix.pellicule"
+
     @Test
     fun generate() {
         rule.collect(
-            packageName = "com.dot.gallery",
+            packageName = paquetCible,
             includeInStartupProfile = true
         ) {
-            // This block defines the app's critical user journey. Here we are interested in
-            // optimizing for app startup. But you can also navigate and scroll
-            // through your most important UI.
+            /* PELLICULE 2026-11-28 : trajet complet (démarrage, défilement de la chronologie, ouverture
+               d'une photo) pour que ces chemins soient précompilés à l'installation */
+            listOf(
+                "android.permission.READ_EXTERNAL_STORAGE",
+                "android.permission.READ_MEDIA_IMAGES",
+                "android.permission.READ_MEDIA_VIDEO",
+                "android.permission.ACCESS_MEDIA_LOCATION",
+                "android.permission.POST_NOTIFICATIONS",
+            ).forEach { permission -> device.executeShellCommand("pm grant $packageName $permission") }
 
-            // Start default activity for your app
             pressHome()
-            startActivityAndWait()
+            startActivityAndWait { intention ->
+                intention.putExtra("pellicule_benchmark_sauter_assistant", true)
+            }
 
-            // TODO Write more interactions to optimize advanced journeys of your app.
-            // For example:
-            // 1. Wait until the content is asynchronously loaded
-            // 2. Scroll the feed content
-            // 3. Navigate to detail screen
-
-            // Check UiAutomator documentation for more information how to interact with the app.
-            // https://d.android.com/training/testing/other-components/ui-automator
+            val grille = device.wait(Until.findObject(By.scrollable(true)), 10_000L)
+            if (grille != null) {
+                /* Grille recherchée avant chaque geste : elle est recomposée pendant le défilement */
+                listOf(Direction.DOWN, Direction.DOWN, Direction.DOWN, Direction.UP).forEach { direction ->
+                    runCatching {
+                        device.findObject(By.scrollable(true))?.apply {
+                            setGestureMargin(device.displayWidth / 5)
+                            fling(direction)
+                        }
+                    }
+                    device.waitForIdle()
+                }
+                device.click(device.displayWidth / 6, device.displayHeight * 2 / 5)
+                device.waitForIdle()
+                Thread.sleep(1_000L)
+                device.pressBack()
+                device.waitForIdle()
+            }
         }
     }
 }

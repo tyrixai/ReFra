@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ ============================================================
+ Fichier   : strings_pellicule.xml
+ Projet    : Pellicule (fork de IacobIonut01/Gallery)
+ Rôle      : Textes des écrans ajoutés par Pellicule — version espagnole
+             (anglais par défaut dans values/, français dans values-fr-rFR/)
+ Auteur    : Tyrix
+ Créé le   : 2026-11-29
+ Histo     :
+   - 2026-11-29 v001 : création
+ ============================================================
+-->
+<resources>
+    <string name="pellicule_diag_titre">Diagnóstico</string>
+    <string name="pellicule_diag_retour">Atrás</string>
+    <string name="pellicule_diag_chargement">Recopilando información…</string>
+
+    <string name="pellicule_diag_section_appli">Aplicación</string>
+    <string name="pellicule_diag_version">Versión</string>
+    <string name="pellicule_diag_date_build">Fecha de compilación</string>
+    <string name="pellicule_diag_type_build">Tipo de compilación</string>
+
+    <string name="pellicule_diag_section_bibliotheque">Biblioteca</string>
+    <string name="pellicule_diag_nb_medias">Archivos indexados (MediaStore)</string>
+    <string name="pellicule_diag_nb_albums">Álbumes</string>
+    <string name="pellicule_diag_inconnu">desconocido (falta el permiso)</string>
+
+    <string name="pellicule_diag_section_permissions">Permisos</string>
+    <string name="pellicule_diag_accordee">concedido</string>
+    <string name="pellicule_diag_refusee">denegado</string>
+
+    <string name="pellicule_diag_section_journaux">Registros</string>
+    <string name="pellicule_diag_dernier_crash">Último fallo</string>
+    <string name="pellicule_diag_aucun_crash">ninguno</string>
+    <string name="pellicule_diag_taille_logs">Tamaño de la carpeta de registros</string>
+    <string name="pellicule_diag_nb_fichiers">Archivos de Pellicule</string>
+
+    <string name="pellicule_diag_mode_debogage">Modo depuración</string>
+    <string name="pellicule_diag_mode_debogage_resume">Activa las trazas de Pellicule (Logcat + archivo) en una compilación release</string>
+    <string name="pellicule_diag_trace_toujours_debug">Trazas siempre activas en una compilación debug</string>
+    <string name="pellicule_diag_exporter">Exportar registros</string>
+    <string name="pellicule_diag_vider">Borrar registros</string>
+    <string name="pellicule_diag_aucun_journal">No hay registros que exportar</string>
+    <string name="pellicule_diag_journaux_vides">%1$d archivo(s) de Pellicule eliminado(s)</string>
+
+    <string name="pellicule_diag_encore_appuis">%1$d toque(s) más para abrir el diagnóstico</string>
+
+    <string name="pellicule_mode_leger_titre">Modo ligero</string>
+    <string name="pellicule_mode_leger_resume">Desactiva el desenfoque, el efecto cristal y las transiciones compartidas, y hace las animaciones instantáneas. Recomendado en dispositivos modestos y emuladores.</string>
+    <string name="pellicule_mode_leger_actif">Activado (interfaz más fluida)</string>
+    <string name="pellicule_mode_leger_inactif">Desactivado (todos los efectos visuales)</string>
+
+    <string name="pellicule_diag_revision">Revisión de Pellicule</string>
+    <string name="pellicule_diag_commit">Commit de git compilado</string>
+    <string name="pellicule_diag_section_fluidite">Fluidez (desde el inicio)</string>
+    <string name="pellicule_diag_fluidite_vide">Sin mediciones: activa el modo depuración y usa la aplicación.</string>
+    <string name="pellicule_diag_fluidite_ligne">%1$d fotogramas · %2$s %% con tirones · peor %3$s ms</string>
+    <string name="pellicule_diag_premiere_image">1.er fotograma %1$s ms</string>
+
+    <string name="pellicule_diag_vignettes_seules">Solo miniaturas (experimento)</string>
+    <string name="pellicule_diag_vignettes_seules_resume">La cuadrícula solo muestra las miniaturas que ya están en caché: no se lee ninguna foto original. Desplázate primero una vez sin esta opción para llenar la caché.</string>
+    <string name="pellicule_diag_compteur_fps">Contador de FPS en pantalla (fotogramas/s y tirones, arriba a la derecha)</string>
+    <string name="pellicule_diag_strictmode">StrictMode (en el próximo inicio) — desactívalo para medir la fluidez</string>
+
+    <string name="pellicule_changelog_titre">Novedades de Pellicule</string>
+    <string name="pellicule_changelog_base">Basado en %1$s · revisiones de Pellicule, de la más reciente a la más antigua</string>
+    <string name="pellicule_changelog_bouton">Novedades de Pellicule</string>
+    <string name="pellicule_changelog_version_installee">Versión instalada: %1$s</string>
+</resources>
+<!-- §==========§ FIN strings_pellicule.xml §==========§ -->

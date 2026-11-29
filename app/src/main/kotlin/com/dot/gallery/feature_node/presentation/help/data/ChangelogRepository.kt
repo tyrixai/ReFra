@@ -24,28 +24,35 @@ import android.content.Context
  * ```
  *
  * Results are cached after the first read; the asset set is immutable at runtime.
+ *
+ * [PELLICULE] 2026-11-29 : a translated copy in `assets/changelog/<language>/<versionCode>.md`
+ * (e.g. `fr/52210.md`) is preferred over the English file when the app runs in that
+ * language. The cache is kept per language, so a language change is picked up.
  */
 object ChangelogRepository {
 
     private const val DIR = "changelog"
 
     @Volatile
-    private var cache: List<ReleaseNotes>? = null
+    private var cache: Pair<String, List<ReleaseNotes>>? = null
 
     /** All releases, newest (highest version code) first. */
     fun getAll(context: Context): List<ReleaseNotes> {
-        cache?.let { return it }
+        val language = context.resources.configuration.locales[0].language
+        cache?.let { (cachedLanguage, releases) -> if (cachedLanguage == language) return releases }
         val assets = context.applicationContext.assets
+        val translated = runCatching { assets.list("$DIR/$language")?.toSet() }.getOrNull().orEmpty()
         val files = runCatching { assets.list(DIR)?.toList() }.getOrNull().orEmpty()
             .filter { it.endsWith(".md") }
         val releases = files.mapNotNull { name ->
             val code = name.removeSuffix(".md").toIntOrNull() ?: return@mapNotNull null
             runCatching {
-                val text = assets.open("$DIR/$name").bufferedReader().use { it.readText() }
+                val path = if (name in translated) "$DIR/$language/$name" else "$DIR/$name"
+                val text = assets.open(path).bufferedReader().use { it.readText() }
                 parse(code, text)
             }.getOrNull()
         }.sortedByDescending { it.versionCode }
-        cache = releases
+        cache = language to releases
         return releases
     }
 

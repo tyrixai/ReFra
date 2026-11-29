@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ ============================================================
+ Fichier   : strings_debug.xml
+ Projet    : Pellicule (fork de IacobIonut01/Gallery)
+ Rôle      : Libellé distinct du build debug (« Pellicule DEBUG ») pour ne jamais confondre les builds
+ Auteur    : Tyrix
+ Créé le   : 2026-11-25
+ Histo     :
+   - 2026-11-25 v001 : création
+ ============================================================
+-->
+<resources>
+    <!-- Ressource du source set « debug » : elle remplace celle de src/main dans les builds debug. -->
+    <string name="app_name" translatable="false">Pellicule DEBUG</string>
+</resources>
+<!-- §==========§ FIN strings_debug.xml §==========§ -->

@@ -134,6 +134,31 @@ fun SetupLooksFeelPage(
                 )
             }
 
+            /* PELLICULE 2026-11-25 : choix du mode léger dès le premier lancement (actif par défaut) */
+            var modeLeger by fr.tyrix.pellicule.leger.ModeLeger.rememberPreferenceModeLeger()
+            SetupSectionCard(
+                title = stringResource(R.string.pellicule_mode_leger_titre),
+                subtitle = stringResource(R.string.pellicule_mode_leger_resume)
+            ) {
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (modeLeger) R.string.pellicule_mode_leger_actif
+                            else R.string.pellicule_mode_leger_inactif
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    androidx.compose.material3.Switch(
+                        checked = modeLeger,
+                        onCheckedChange = { nouvelleValeur -> modeLeger = nouvelleValeur }
+                    )
+                }
+            }
+
             // Appearance
             SetupSectionCard(
                 title = stringResource(R.string.setup_section_appearance),

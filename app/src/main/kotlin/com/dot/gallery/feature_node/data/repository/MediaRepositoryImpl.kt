@@ -292,14 +292,17 @@ class MediaRepositoryImpl(
         val source = startupLoadFlow(
             readCache = { startupCache.readMedia()?.let(::sortTimeline) },
             boundedSource = {
-                sortTimeline(
-                    MediaFlow(
-                        contentResolver = contentResolver,
-                        buckedId = MediaStoreBuckets.MEDIA_STORE_BUCKET_TIMELINE.id,
-                        skipBatching = true,
-                        queryLimit = STARTUP_MEDIA_LIMIT
-                    ).flowData().first()
-                )
+                /* PELLICULE 2026-11-25 : trace du premier chargement MediaStore (borné) */
+                fr.tyrix.pellicule.debug.Trace.chrono("MEDIASTORE", "chargement initial borné") {
+                    sortTimeline(
+                        MediaFlow(
+                            contentResolver = contentResolver,
+                            buckedId = MediaStoreBuckets.MEDIA_STORE_BUCKET_TIMELINE.id,
+                            skipBatching = true,
+                            queryLimit = STARTUP_MEDIA_LIMIT
+                        ).flowData().first()
+                    )
+                }
             },
             awaitFirstContent = startupGate::awaitFirstContent,
             currentStamp = startupCache::currentStamp,
@@ -308,10 +311,18 @@ class MediaRepositoryImpl(
                 buckedId = MediaStoreBuckets.MEDIA_STORE_BUCKET_TIMELINE.id,
                 skipBatching = true
             ).flowData()
+                /* PELLICULE 2026-11-25 : trace de chaque chargement MediaStore complet (flux live) */
+                .onEach { listeMedias ->
+                    fr.tyrix.pellicule.debug.Trace.etape("MEDIASTORE") { "flux live : ${listeMedias.size} médias chargés" }
+                }
                 .onEach { workManager.enqueueCaptureTimeIndex() }
                 .map(::sortTimeline),
             writeCache = startupCache::writeMedia,
-            onLiveError = { printWarning("Startup media load failed (${it.javaClass.simpleName})") }
+            onLiveError = {
+                /* PELLICULE 2026-11-25 : échec de chargement MediaStore tracé en erreur */
+                fr.tyrix.pellicule.debug.Trace.erreur("MEDIASTORE", "échec du chargement au démarrage", it)
+                printWarning("Startup media load failed (${it.javaClass.simpleName})")
+            }
         )
         return combine(source, captureTimeIndexFlow) { resource, index ->
             when (val enriched = resource.withCaptureTimeIndex(index)) {
@@ -611,8 +622,13 @@ class MediaRepositoryImpl(
         mediaList: List<T>,
         trash: Boolean
     ): MediaMutationResult {
+        /* PELLICULE 2026-11-25 : trace des mises à la corbeille / restaurations */
+        fr.tyrix.pellicule.debug.Trace.etape("CORBEILLE") {
+            "${if (trash) "mise à la corbeille" else "restauration"} de ${mediaList.size} média(s)"
+        }
         if (!SdkCompat.supportsMediaStoreRequests) {
             // Trash not supported on API 29
+            fr.tyrix.pellicule.debug.Trace.alerte("CORBEILLE", "corbeille MediaStore non supportée (API 29)")
             return MediaMutationResult.FAILED
         }
         val values = ContentValues().apply {
@@ -643,6 +659,8 @@ class MediaRepositoryImpl(
                 trash
             ).intentSender
         } catch (e: IllegalArgumentException) {
+            /* PELLICULE 2026-11-25 : échec de la requête corbeille tracé en erreur */
+            fr.tyrix.pellicule.debug.Trace.erreur("CORBEILLE", "création de la requête corbeille impossible", e)
             printWarning("Failed to create trash request: ${e.message}")
             return MediaMutationResult.FAILED
         }
@@ -661,6 +679,8 @@ class MediaRepositoryImpl(
                         MediaStore.canManageMedia(context))
 
     override suspend fun <T : Media> deleteMediaDirectly(mediaList: List<T>): Boolean {
+        /* PELLICULE 2026-11-25 : trace des suppressions directes */
+        fr.tyrix.pellicule.debug.Trace.etape("SUPPRESSION") { "suppression directe de ${mediaList.size} média(s)" }
         if (!canDeleteMediaSilently) return false
         if (!SdkCompat.hasFullFileAccess && mediaList.hasFilesCollectionItems()) {
             printWarning("Cannot delete Files collection items without all-files access")
@@ -675,6 +695,8 @@ class MediaRepositoryImpl(
         result: ActivityResultLauncher<IntentSenderRequest>,
         mediaList: List<T>
     ): MediaMutationResult {
+        /* PELLICULE 2026-11-25 : trace des demandes de suppression définitive */
+        fr.tyrix.pellicule.debug.Trace.etape("SUPPRESSION") { "demande de suppression de ${mediaList.size} média(s)" }
         if (!SdkCompat.supportsMediaStoreRequests) {
             // On API 29, delete directly via ContentResolver
             // requestLegacyExternalStorage grants full write access

@@ -94,7 +94,8 @@ fun SessionLogsScreen(
                 AnnotatedString(viewModel.exportClipboardText(state.entries, forGithub = true))
             )
             Toast.makeText(context, copiedToast, Toast.LENGTH_LONG).show()
-            uriHandler.openUri(viewModel.issueUrlFor(entry))
+            /* PELLICULE 2026-11-25 : partage des journaux Pellicule au lieu d'ouvrir un ticket GitHub amont */
+            fr.tyrix.pellicule.debug.ExportJournaux.partager(context)
         }
     }
 

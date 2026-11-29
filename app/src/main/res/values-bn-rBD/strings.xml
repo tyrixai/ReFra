@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ReFra</string>
     <string name="app_name_gallery">Gallery</string>
     <string name="change_app_name">App name</string>
     <string name="change_app_name_summary">Change the app name shown on your launcher</string>
@@ -57,7 +56,7 @@
     <string name="open_externally">Open externally</string>
     <string name="no_map_app">No app available to show the location</string>
     <string name="app_dev">by %s</string>
-    <string name="app_dev_name">IacobIonut01</string>
+    <string name="app_dev_name">Tyrix</string>
     <string name="donate">Donate</string>
     <string name="github">Github</string>
     <string name="donate_button_cd">Donate Button</string>
@@ -439,7 +438,7 @@
     <string name="vault_notification_channel_name">Vault Operations</string>
     <string name="vault_notification_channel_description">Progress of encryption / decryption tasks</string>
     <string name="decrypt_vault">Decrypt Vault</string>
-    <string name="restore_vault_summary">The current vault and its content will be decrypted and restored.\nThis action will make your content accessible again in the ReFra.</string>
+    <string name="restore_vault_summary">The current vault and its content will be decrypted and restored.\nThis action will make your content accessible again in the Pellicule.</string>
     <string name="restore_vault_title">Confirm Decryption?</string>
     <string name="yes">Yes</string>
     <string name="vault_deletion_title">Confirm Deletion?</string>
@@ -820,11 +819,11 @@
     <string name="help_title">Help &amp; tips</string>
     <string name="help_summary">Tutorials, tips, and what\'s new</string>
     <string name="help_whats_new">What\'s new</string>
-    <string name="help_whats_new_subtitle">Discover the latest Gallery features</string>
+    <string name="help_whats_new_subtitle">Discover the latest Pellicule features</string>
     <string name="help_whats_new_in_version">What\'s new in v%s</string>
     <string name="help_explore_whats_new">Explore what\'s new</string>
     <string name="help_get_started">Get started</string>
-    <string name="help_make_most">Make the most of Gallery</string>
+    <string name="help_make_most">Make the most of Pellicule</string>
     <string name="help_explore_tips">Explore more tips</string>
     <string name="help_done">Done</string>
     <string name="help_open_settings">Open settings</string>
@@ -928,7 +927,7 @@
     <string name="backup_encrypt_header">Encryption</string>
     <string name="backup_restore_header">Choose what to restore</string>
     <string name="backup_restore">Restore</string>
-    <string name="backup_made_with_version">Created with ReFra %1$s</string>
+    <string name="backup_made_with_version">Created with Pellicule %1$s</string>
     <string name="backup_empty">This backup doesn\'t contain any restorable data.</string>
     <string name="backup_items_count">%1$d items</string>
     <string name="backup_pick_file_prompt">Choose a backup file to restore from.</string>
@@ -1428,7 +1427,7 @@
     <string name="setup_media_access_limited">নির্বাচিত ছবি ও ভিডিও</string>
     <string name="setup_permission_not_granted">অনুমতি দেওয়া হয়নি</string>
     <string name="setup_permission_optional_not_granted">ঐচ্ছিক · অনুমতি দেওয়া হয়নি</string>
-    <string name="setup_reason_media_location_optional"><![CDATA[ঐচ্ছিক। ম্যাপ ও অবস্থানের বিবরণের জন্য ReFra-কে ছবি ও ভিডিওতে এম্বেড করা GPS ডেটা পড়তে দেয়। এটি এড়িয়ে গেলেও আপনার গ্যালারি কাজ করবে।]]></string>
+    <string name="setup_reason_media_location_optional"><![CDATA[ঐচ্ছিক। ম্যাপ ও অবস্থানের বিবরণের জন্য Pellicule-কে ছবি ও ভিডিওতে এম্বেড করা GPS ডেটা পড়তে দেয়। এটি এড়িয়ে গেলেও আপনার গ্যালারি কাজ করবে।]]></string>
     <string name="smart_scan_notification_channel">স্মার্ট স্ক্যান</string>
     <string name="smart_scan_notification_title">স্ক্যানিং মিডিয়া</string>
     <string name="smart_scan_notification_stage_progress">%1$s · %3$d এর %2$d · %4$d%% সামগ্রিক</string>
@@ -1538,7 +1537,7 @@
     <string name="disable_smoothing_summary">ঝাপসা, মসৃণ চিত্রের পরিবর্তে জুম করার সময় খাস্তা, বর্গাকার পিক্সেল দেখান</string>
     <string name="disable_smoothing_description">সক্রিয় থাকা অবস্থায়, নিকটতম-প্রতিবেশী স্কেলিং দিয়ে ছবি আঁকা হয় তাই পিক্সেল শিল্পে জুম করা তাদের ঝাপসা না করে পরিষ্কার, তীক্ষ্ণ পিক্সেল রাখে। ফটো মসৃণ স্কেলিং জন্য এটি বন্ধ ছেড়ে দিন।</string>
     <string name="remove_metadata">মেটাডেটা সরান</string>
-    <string name="remove_metadata_warning">একটি ক্ষতিহীন স্যানিটাইজড সংস্করণ যাচাই করার পরেই আসল ফাইলটি প্রতিস্থাপন করা হবে। প্রতিস্থাপন ব্যর্থ হলে, ReFra আসলটি পুনরুদ্ধার করে।</string>
+    <string name="remove_metadata_warning">একটি ক্ষতিহীন স্যানিটাইজড সংস্করণ যাচাই করার পরেই আসল ফাইলটি প্রতিস্থাপন করা হবে। প্রতিস্থাপন ব্যর্থ হলে, Pellicule আসলটি পুনরুদ্ধার করে।</string>
     <string name="metadata_mode_location">শুধুমাত্র অবস্থান</string>
     <string name="metadata_mode_location_description">স্থানাঙ্ক, উচ্চতা, অবস্থানের নাম, দিকনির্দেশ এবং জিপিএস টাইমস্ট্যাম্প সরিয়ে দেয়।</string>
     <string name="metadata_mode_privacy">গোপনীয়তা সম্পর্কিত</string>
@@ -1885,7 +1884,7 @@
     <string name="cloud_net_wifi_blank_summary">কোনো নেটওয়ার্ক নেই — সুইচিং অক্ষম</string>
     <string name="cloud_net_wifi_pick_none">সেট করা হয়নি</string>
     <string name="change_app_logo">অ্যাপ লোগো</string>
-    <string name="change_app_logo_summary">ReFra এবং ক্লাসিক গ্যালারি লঞ্চার আইকনের মধ্যে স্যুইচ করুন</string>
+    <string name="change_app_logo_summary">Pellicule এবং ক্লাসিক গ্যালারি লঞ্চার আইকনের মধ্যে স্যুইচ করুন</string>
     <string name="app_logo_description">আপনার হোম স্ক্রীন এবং অ্যাপ ড্রয়ারে ব্যবহৃত লঞ্চার আইকনটি বেছে নিন। পরিবর্তনটি প্রয়োগ করতে অ্যাপটি পুনরায় চালু হবে।</string>
     <string name="setup_step_progress">%2$d এর %1$d ধাপ</string>
     <string name="setup_continue">চালিয়ে যান</string>
@@ -1893,10 +1892,10 @@
     <string name="setup_grant_permissions">অনুমতি প্রদান করুন</string>
     <string name="setup_welcome_subtitle">আপনার ব্যক্তিগত, অন-ডিভাইস গ্যালারি</string>
     <string name="setup_permissions_title">অনুমতি</string>
-    <string name="setup_permissions_subtitle">ReFra শুধুমাত্র আপনার মিডিয়া দেখাতে এবং পরিচালনা করার জন্য যা প্রয়োজন তা ব্যবহার করে। কেন তা জানতে একটি অনুমতিতে ট্যাপ করুন।</string>
+    <string name="setup_permissions_subtitle">Pellicule শুধুমাত্র আপনার মিডিয়া দেখাতে এবং পরিচালনা করার জন্য যা প্রয়োজন তা ব্যবহার করে। কেন তা জানতে একটি অনুমতিতে ট্যাপ করুন।</string>
     <string name="setup_permission_used_for">এর জন্য ব্যবহৃত:</string>
     <string name="permission_local_network_title">সরাসরি স্থানীয় নেটওয়ার্ক অ্যাক্সেস</string>
-    <string name="setup_reason_local_network">ঐচ্ছিক। ReFra আপনার বর্তমান নেটওয়ার্কের সার্ভারের সাথে সরাসরি সংযোগ করলেই এটি মঞ্জুর করুন৷</string>
+    <string name="setup_reason_local_network">ঐচ্ছিক। Pellicule আপনার বর্তমান নেটওয়ার্কের সার্ভারের সাথে সরাসরি সংযোগ করলেই এটি মঞ্জুর করুন৷</string>
     <string name="local_network_permission_dialog_title">সরাসরি স্থানীয় নেটওয়ার্ক অ্যাক্সেসের অনুমতি দেবেন?</string>
     <string name="local_network_permission_dialog_message">এই সার্ভারটি আপনার বর্তমান স্থানীয় নেটওয়ার্কের একটি ডিভাইসে সমাধান করে। রেফ্রার সাথে সরাসরি সংযোগ করার আগে Android এর অনুমতি প্রয়োজন।</string>
     <string name="local_network_permission_not_now">এখন না</string>

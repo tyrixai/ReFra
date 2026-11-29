@@ -471,6 +471,26 @@
                 android:resource="@xml/filepaths" />
         </provider>
 
+        <!-- PELLICULE 2026-11-25 : écran Diagnostic caché (7 appuis sur la version dans À propos) -->
+        <activity
+            android:name="fr.tyrix.pellicule.diagnostic.DiagnosticActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Gallery" />
+
+        <!-- PELLICULE 2026-11-25 : écran « Nouveautés Pellicule » (journal des modifications) -->
+        <activity
+            android:name="fr.tyrix.pellicule.changelog.ChangeLogActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Gallery" />
+
+        <!-- PELLICULE 2026-11-25 : retrait de la télémétrie ONNX Runtime (ce provider crée au
+             démarrage un client HTTP qui envoie des données d'usage). Aucune donnée ne doit
+             quitter l'appareil. -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
+
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"

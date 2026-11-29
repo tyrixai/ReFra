@@ -47,7 +47,8 @@ class StartupBenchmarks {
 
     private fun benchmark(compilationMode: CompilationMode) {
         rule.measureRepeated(
-            packageName = "com.dot.gallery",
+            /* PELLICULE 2026-11-25 : paquet Pellicule (build de benchmark issu de « staging ») */
+            packageName = "fr.tyrix.pellicule.staging",
             metrics = listOf(StartupTimingMetric()),
             compilationMode = compilationMode,
             startupMode = StartupMode.COLD,

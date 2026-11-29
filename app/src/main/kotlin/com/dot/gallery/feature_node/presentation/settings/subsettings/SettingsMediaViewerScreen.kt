@@ -191,7 +191,8 @@ fun SettingsMediaViewerScreen() {
     var visualSearchAllowVault by rememberVisualSearchAllowVault()
     var visualSearchConvertMode by rememberVisualSearchConvertMode()
     var visualSearchConvertFormat by rememberVisualSearchConvertFormat()
-    val visualSearchTargets = remember(context) { context.discoverVisualSearchTargets() }
+    /* PELLICULE 2026-11-28 : liste calculée hors du thread principal (cache préchauffé au démarrage) */
+    val visualSearchTargets by fr.tyrix.pellicule.perf.CiblesRechercheVisuelle.rememberCibles(context)
     val onTapNavigationChange: (Boolean) -> Unit = { enabled ->
         tapSidesToNavigate = enabled
         scope.launch { Settings.Misc.markTapSidesToNavigatePromptShown(context) }

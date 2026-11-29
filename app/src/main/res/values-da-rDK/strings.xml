@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ReFra</string>
     <string name="app_name_gallery">Gallery</string>
     <string name="change_app_name">App name</string>
     <string name="change_app_name_summary">Change the app name shown on your launcher</string>
@@ -57,7 +56,7 @@
     <string name="open_externally">Open externally</string>
     <string name="no_map_app">No app available to show the location</string>
     <string name="app_dev">af %s</string>
-    <string name="app_dev_name">IacobIonut01</string>
+    <string name="app_dev_name">Tyrix</string>
     <string name="donate">Doner</string>
     <string name="github">Github</string>
     <string name="donate_button_cd">Donerknap</string>
@@ -820,11 +819,11 @@
     <string name="help_title">Help &amp; tips</string>
     <string name="help_summary">Tutorials, tips, and what\'s new</string>
     <string name="help_whats_new">What\'s new</string>
-    <string name="help_whats_new_subtitle">Discover the latest Gallery features</string>
+    <string name="help_whats_new_subtitle">Discover the latest Pellicule features</string>
     <string name="help_whats_new_in_version">What\'s new in v%s</string>
     <string name="help_explore_whats_new">Explore what\'s new</string>
     <string name="help_get_started">Get started</string>
-    <string name="help_make_most">Make the most of Gallery</string>
+    <string name="help_make_most">Make the most of Pellicule</string>
     <string name="help_explore_tips">Explore more tips</string>
     <string name="help_done">Done</string>
     <string name="help_open_settings">Open settings</string>
@@ -928,7 +927,7 @@
     <string name="backup_encrypt_header">Encryption</string>
     <string name="backup_restore_header">Choose what to restore</string>
     <string name="backup_restore">Restore</string>
-    <string name="backup_made_with_version">Created with ReFra %1$s</string>
+    <string name="backup_made_with_version">Created with Pellicule %1$s</string>
     <string name="backup_empty">This backup doesn\'t contain any restorable data.</string>
     <string name="backup_items_count">%1$d items</string>
     <string name="backup_pick_file_prompt">Choose a backup file to restore from.</string>
@@ -1428,7 +1427,7 @@
     <string name="setup_media_access_limited">Valgte billeder og videoer</string>
     <string name="setup_permission_not_granted">Ikke tilladt</string>
     <string name="setup_permission_optional_not_granted">Valgfrit · Ikke tilladt</string>
-    <string name="setup_reason_media_location_optional"><![CDATA[Valgfrit. Giver ReFra adgang til at læse GPS-data, der er indlejret i billeder og videoer, til Kort og placeringsoplysninger. Dit galleri fungerer stadig, hvis du springer dette over.]]></string>
+    <string name="setup_reason_media_location_optional"><![CDATA[Valgfrit. Giver Pellicule adgang til at læse GPS-data, der er indlejret i billeder og videoer, til Kort og placeringsoplysninger. Dit galleri fungerer stadig, hvis du springer dette over.]]></string>
     <string name="smart_scan_notification_channel">Smart scanning</string>
     <string name="smart_scan_notification_title">Scanner medier</string>
     <string name="smart_scan_notification_stage_progress">%1$s · %2$d af %3$d · %4$d%% samlet</string>
@@ -1447,7 +1446,7 @@
     <string name="album_delete_confirm_summary">Alle elementer i dette album vil blive slettet permanent. Dette kan ikke fortrydes.</string>
     <string name="map_appearance_header">Kort</string>
     <string name="map_appearance_title">Kortudseende</string>
-    <string name="map_appearance_description">Vælg, om kort følger ReFras udseende eller altid bruger lyse eller mørke kortfarver.</string>
+    <string name="map_appearance_description">Vælg, om kort følger Pellicules udseende eller altid bruger lyse eller mørke kortfarver.</string>
     <string name="map_appearance_system">Følg appens udseende</string>
     <string name="map_appearance_light">Lys</string>
     <string name="map_appearance_dark">Mørk</string>
@@ -1538,7 +1537,7 @@
     <string name="disable_smoothing_summary">Vis skarpe, firkantede pixels ved zoom i stedet for et sløret, udjævnet billede</string>
     <string name="disable_smoothing_description">Når det er aktiveret, tegnes billeder med nærmeste-nabo-skaleringsmetode, så zoom ind i pixelkunst bevarer rene, skarpe pixels i stedet for at sløre dem. Lad det være slået fra for glat skalering af fotos.</string>
     <string name="remove_metadata">Fjern metadata</string>
-    <string name="remove_metadata_warning">Den oprindelige fil vil kun blive erstattet efter en tabsfri, renset version er bekræftet. Hvis udskiftningen fejler, gendanner ReFra originalen.</string>
+    <string name="remove_metadata_warning">Den oprindelige fil vil kun blive erstattet efter en tabsfri, renset version er bekræftet. Hvis udskiftningen fejler, gendanner Pellicule originalen.</string>
     <string name="metadata_mode_location">Kun placering</string>
     <string name="metadata_mode_location_description">Fjerner koordinater, højde, stednavne, retninger og GPS-tidsstempler.</string>
     <string name="metadata_mode_privacy">Privatlivsrelateret</string>
@@ -1885,7 +1884,7 @@
     <string name="cloud_net_wifi_blank_summary">Intet netværk — skift deaktiveret</string>
     <string name="cloud_net_wifi_pick_none">Ikke indstillet</string>
     <string name="change_app_logo">App-logo</string>
-    <string name="change_app_logo_summary">Skift mellem ReFra og klassisk Gallery-launcherikon</string>
+    <string name="change_app_logo_summary">Skift mellem Pellicule og klassisk Gallery-launcherikon</string>
     <string name="app_logo_description">Vælg launcherikonet, der skal bruges på din startskærm og i appskuffen. Appen genstarter for at anvende ændringen.</string>
     <string name="setup_step_progress">Trin %1$d af %2$d</string>
     <string name="setup_continue">Fortsæt</string>
@@ -1893,12 +1892,12 @@
     <string name="setup_grant_permissions">Giv tilladelser</string>
     <string name="setup_welcome_subtitle">Dit private, lokale fotogalleri</string>
     <string name="setup_permissions_title">Tilladelser</string>
-    <string name="setup_permissions_subtitle">ReFra bruger kun det, der er nødvendigt for at vise og administrere dine medier. Tryk på en tilladelse for at lære hvorfor.</string>
+    <string name="setup_permissions_subtitle">Pellicule bruger kun det, der er nødvendigt for at vise og administrere dine medier. Tryk på en tilladelse for at lære hvorfor.</string>
     <string name="setup_permission_used_for">Bruges til:</string>
     <string name="permission_local_network_title">Direkte adgang til lokalnetværk</string>
-    <string name="setup_reason_local_network">Valgfri. Giv kun denne tilladelse, når ReFra opretter direkte forbindelse til en server på dit nuværende netværk.</string>
+    <string name="setup_reason_local_network">Valgfri. Giv kun denne tilladelse, når Pellicule opretter direkte forbindelse til en server på dit nuværende netværk.</string>
     <string name="local_network_permission_dialog_title">Tillad direkte adgang til lokalnetværk?</string>
-    <string name="local_network_permission_dialog_message">Denne server peger på en enhed på dit nuværende lokale netværk. Android kræver tilladelse, før ReFra kan oprette direkte forbindelse til den.</string>
+    <string name="local_network_permission_dialog_message">Denne server peger på en enhed på dit nuværende lokale netværk. Android kræver tilladelse, før Pellicule kan oprette direkte forbindelse til den.</string>
     <string name="local_network_permission_not_now">Ikke nu</string>
     <string name="setup_reason_read_images"><![CDATA[Viser dine fotos i tidslinjen, albums og viewer. Uden dette forbliver galleriet tomt.]]></string>
     <string name="setup_reason_read_videos"><![CDATA[Viser og afspiller dine videoer i tidslinjen, albums og viewer.]]></string>

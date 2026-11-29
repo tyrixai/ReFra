@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ ============================================================
+ Fichier   : ic_launcher_background.xml (source set debug)
+ Projet    : Pellicule (fork de IacobIonut01/Gallery)
+ Rôle      : Fonds d'icône rouges en debug, pour distinguer l'icône du build release
+ Auteur    : Tyrix
+ Créé le   : 2026-11-25
+ Histo     :
+   - 2026-11-25 v001 : création
+ ============================================================
+-->
+<resources>
+    <color name="ic_launcher_background">#B71C1C</color>
+    <color name="ic_launcher_background_gallery">#E53935</color>
+    <color name="ic_launcher_background_mono">#FFCDD2</color>
+</resources>
+<!-- §==========§ FIN ic_launcher_background.xml §==========§ -->

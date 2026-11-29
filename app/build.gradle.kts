@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.FileInputStream
+import java.time.LocalDate
 import java.util.Properties
 
 plugins {
@@ -45,7 +46,8 @@ apkVersioning {
     flavorVersionCodes.set(abiVersionCodes)
     versionCodeMultiplier.set(10)
     outputFileName.set("{appName}-{versionName}-{versionCode}{suffix}-{ml}-{abi}-{buildType}")
-    variables.put("appName", "ReFra")
+    /* PELLICULE 2026-11-25 : nom des APK générés */
+    variables.put("appName", "Pellicule")
     val offlineSuffix = if (isOffline) "-offline" else ""
     variables.put("suffix", offlineSuffix)
 }
@@ -86,13 +88,51 @@ val nativeSourceOverrides = listOf(
     "LIBTIFF_SOURCE_DIR",
     "JP2FORANDROID_SOURCE_DIR"
 )
+/* PELLICULE 2026-11-25 : sous Windows, "bash" seul est résolu vers le bash WSL de System32
+   (cherché avant le PATH), qui ne comprend pas les chemins C:\... On utilise Git Bash :
+   variable d'environnement PELLICULE_BASH si définie, sinon emplacements standard de Git. */
+val pelliculeBashExecutable: String =
+    if (!System.getProperty("os.name").startsWith("Windows")) {
+        "bash"
+    } else {
+        providers.environmentVariable("PELLICULE_BASH").orNull
+            ?: listOf(
+                "C:\\Program Files\\Git\\bin\\bash.exe",
+                "C:\\Program Files (x86)\\Git\\bin\\bash.exe"
+            ).firstOrNull { cheminCandidat -> File(cheminCandidat).isFile }
+            ?: "bash"
+    }
+/* PELLICULE 2026-11-25 : date de build (YYYY-MM-DD) exposée dans BuildConfig.PELLICULE_DATE_BUILD.
+   Une ValueSource est réévaluée à chaque build malgré le cache de configuration
+   (une simple LocalDate.now() resterait figée au jour de création du cache). */
+abstract class PelliculeDateBuildSource : ValueSource<String, ValueSourceParameters.None> {
+    override fun obtain(): String = LocalDate.now().toString()
+}
+val pelliculeDateBuild: String = providers.of(PelliculeDateBuildSource::class.java) {}.get()
+
+/* PELLICULE 2026-11-28 : commit git du code compilé, exposé dans BuildConfig.PELLICULE_COMMIT
+   (affiché dans Nouveautés / Diagnostic et écrit dans les journaux). Suffixe « -modifie » si des
+   fichiers n'étaient pas encore commités au moment du build. providers.exec est compatible avec le
+   cache de configuration (réévalué à chaque build). */
+val pelliculeCommit: String = run {
+    val hash = providers.exec {
+        commandLine("git", "rev-parse", "--short", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim().ifBlank { "inconnu" }
+    val modifie = providers.exec {
+        commandLine("git", "status", "--porcelain", "--untracked-files=no")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().isNotBlank()
+    if (modifie) "$hash-modifie" else hash
+}
 val nativeTasksByAbi = nativeAbiTaskSuffixes.mapValues { (abi, suffix) ->
     nativeStacks.map { (stack, scriptName, outputName) ->
         val script = rootProject.file("scripts/native/$scriptName")
         tasks.register<Exec>("build${stack}Native$suffix") {
             group = "build"
             workingDir(rootProject.projectDir)
-            commandLine("bash", script.absolutePath, abi)
+            /* PELLICULE 2026-11-25 : bash résolu explicitement (voir pelliculeBashExecutable) */
+            commandLine(pelliculeBashExecutable, script.absolutePath, abi)
             environment("NATIVE_OFFLINE", "0")
             environment("NATIVE_SOURCE_ARCHIVES_DIR", "")
             environment("NATIVE_DOWNLOAD_CACHE", nativeDownloadCache.absolutePath)
@@ -148,19 +188,31 @@ android {
     // support for `cmake_minimum_required(VERSION < 3.5)`, which breaks libde265/libheif scripts.
     ndkVersion = pinnedNdkVersion
 
+    /* PELLICULE 2026-11-29 : langue de l'appli choisie dans Paramètres Android → Applis → Pellicule → Langue
+       (Android 13+). La liste est générée depuis les dossiers res/values-xx ; langue par défaut déclarée
+       dans res/resources.properties. */
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     defaultConfig {
-        applicationId = "com.dot.gallery"
+        /* PELLICULE 2026-11-25 : applicationId propre pour coexister avec Gallery/ReFra (namespace inchangé) */
+        applicationId = "fr.tyrix.pellicule"
         minSdk = 29
         targetSdk = 37
-        versionCode = 52201
-        versionName = "5.2.2"
+        /* PELLICULE 2026-11-28 : version Pellicule = base amont 5.2.2 + suffixe p<révision>.
+           52207 > 52201 (mise à jour acceptée) et < 52301 (la 5.2.3 de l'amont restera une mise à jour).
+           À chaque nouvelle version : versionCode, versionName, assets/changelog/<versionCode>.md
+           (+ fr/ et es/) et ChangeLog.kt (le test NouveautesCoherenceTest vérifie qu'ils concordent). */
+        versionCode = 52210
+        versionName = "5.2.2-p10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
         val offlinePrefix = if (isOffline) "-offline" else ""
-        base.archivesName.set("ReFra-${versionName}-$versionCode$offlinePrefix")
+        base.archivesName.set("Pellicule-${versionName}-$versionCode$offlinePrefix")
         val cartoBasemapKey = if (includeMaps) {
             providers.environmentVariable("CARTO_BASEMAP_KEY").orNull.orEmpty()
         } else {
@@ -170,6 +222,10 @@ android {
             .replace("\\", "\\\\")
             .replace("\"", "\\\"")
         buildConfigField("String", "CARTO_BASEMAP_KEY", "\"$escapedCartoBasemapKey\"")
+        /* PELLICULE 2026-11-25 : date de build affichée dans l'écran Diagnostic */
+        buildConfigField("String", "PELLICULE_DATE_BUILD", "\"$pelliculeDateBuild\"")
+        /* PELLICULE 2026-11-28 : commit git compilé */
+        buildConfigField("String", "PELLICULE_COMMIT", "\"$pelliculeCommit\"")
 
         externalNativeBuild {
             cmake {
@@ -192,18 +248,25 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("release_key.jks")
+            /* PELLICULE 2026-11-25 : chemin du keystore surchargeable par SIGNING_STORE_FILE, pour le
+               garder HORS du dépôt (ex. C:\Users\...\cles\pellicule.jks). Mots de passe : variables
+               d'environnement uniquement, jamais en dur. */
+            storeFile = System.getenv("SIGNING_STORE_FILE")
+                ?.takeIf { cheminKeystore -> cheminKeystore.isNotBlank() }
+                ?.let { cheminKeystore -> file(cheminKeystore) }
+                ?: file("release_key.jks")
             storePassword = System.getenv("SIGNING_STORE_PASSWORD")
             keyAlias = System.getenv("SIGNING_KEY_ALIAS")
             keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
         }
     }
 
+    /* PELLICULE 2026-11-25 : autorités de ContentProvider renommées (fr.tyrix.pellicule.*) pour éviter le conflit d installation avec l amont */
     buildTypes {
         getByName("debug") {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            manifestPlaceholders["appProvider"] = "com.dot.gallery.debug.media_provider"
+            manifestPlaceholders["appProvider"] = "fr.tyrix.pellicule.debug.media_provider"
             buildConfigField("Boolean", "ALLOW_ALL_FILES_ACCESS", "$allowAllFilesAccess")
             buildConfigField("Boolean", "OFFLINE_MODE", "$isOffline")
             buildConfigField("Boolean", "MAPS_ENABLED", "$includeMaps")
@@ -216,14 +279,14 @@ android {
             buildConfigField(
                 "String",
                 "CONTENT_AUTHORITY",
-                "\"com.dot.gallery.debug.media_provider\""
+                "\"fr.tyrix.pellicule.debug.media_provider\""
             )
             buildConfigField("Boolean", "ENABLE_INDEXING", "false")
             buildConfigField("Boolean", "ALLOW_INSECURE_TLS", "true")
         }
         getByName("release") {
             manifestPlaceholders += mapOf(
-                "appProvider" to "com.dot.gallery.media_provider"
+                "appProvider" to "fr.tyrix.pellicule.media_provider"
             )
             isMinifyEnabled = true
             isShrinkResources = true
@@ -243,7 +306,7 @@ android {
             buildConfigField("Boolean", "WEBDAV_ENABLED", "$includeWebdav")
             buildConfigField("Boolean", "SMB_ENABLED", "$includeSmb")
             buildConfigField("Boolean", "NFS_ENABLED", "$includeNfs")
-            buildConfigField("String", "CONTENT_AUTHORITY", "\"com.dot.gallery.media_provider\"")
+            buildConfigField("String", "CONTENT_AUTHORITY", "\"fr.tyrix.pellicule.media_provider\"")
             buildConfigField("Boolean", "ENABLE_INDEXING", "true")
             buildConfigField("Boolean", "ALLOW_INSECURE_TLS", "true")
         }
@@ -254,11 +317,11 @@ android {
             isShrinkResources = false
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            manifestPlaceholders["appProvider"] = "com.dot.staging.debug.media_provider"
+            manifestPlaceholders["appProvider"] = "fr.tyrix.pellicule.staging.media_provider"
             buildConfigField(
                 "String",
                 "CONTENT_AUTHORITY",
-                "\"com.dot.staging.debug.media_provider\""
+                "\"fr.tyrix.pellicule.staging.media_provider\""
             )
             buildConfigField("Boolean", "ALLOW_ALL_FILES_ACCESS", "$allowAllFilesAccess")
             buildConfigField("Boolean", "ENABLE_INDEXING", "true")
@@ -277,7 +340,7 @@ android {
             matchingFallbacks += "release"
             applicationIdSuffix = ".gplay"
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appProvider"] = "com.dot.gallery.gplay.media_provider"
+            manifestPlaceholders["appProvider"] = "fr.tyrix.pellicule.gplay.media_provider"
             buildConfigField("Boolean", "ALLOW_ALL_FILES_ACCESS", "false")
             buildConfigField("Boolean", "OFFLINE_MODE", "$isOffline")
             buildConfigField("Boolean", "MAPS_ENABLED", "$includeMaps")
@@ -287,9 +350,18 @@ android {
             buildConfigField("Boolean", "WEBDAV_ENABLED", "$includeWebdav")
             buildConfigField("Boolean", "SMB_ENABLED", "$includeSmb")
             buildConfigField("Boolean", "NFS_ENABLED", "$includeNfs")
-            buildConfigField("String", "CONTENT_AUTHORITY", "\"com.dot.gallery.gplay.media_provider\"")
+            buildConfigField("String", "CONTENT_AUTHORITY", "\"fr.tyrix.pellicule.gplay.media_provider\"")
             buildConfigField("Boolean", "ENABLE_INDEXING", "true")
             buildConfigField("Boolean", "ALLOW_INSECURE_TLS", "false")
+        }
+        /* PELLICULE 2026-11-28 : builds de mesure générés par le plugin baselineprofile
+           (benchmark…, nonMinified…) : repli sur « release » pour les bibliothèques internes qui ne
+           connaissent que debug/release, et signature debug (builds locaux, jamais distribués :
+           pas besoin du keystore release pour lancer 11_TESTS_PERF). */
+        configureEach {
+            if (name.startsWith("benchmark") || name.startsWith("nonMinified")) {
+                matchingFallbacks += listOf("release")
+            }
         }
     }
 
@@ -412,6 +484,19 @@ android {
         }
     }
 
+}
+
+/* PELLICULE 2026-11-28 : signature debug pour les builds de mesure (benchmark…, nonMinified…).
+   Le plugin baselineprofile recopie la signature release dans ces types de build ; on la remplace
+   ici, au niveau des variantes (étape de configuration la plus tardive). Builds locaux uniquement. */
+androidComponents {
+    onVariants(selector().all()) { variante ->
+        val typeBuild = variante.buildType.orEmpty()
+        /* PELLICULE 2026-11-28 : aussi « staging » (build de test local proche de la release) */
+        if (typeBuild == "staging" || typeBuild.startsWith("benchmark") || typeBuild.startsWith("nonMinified")) {
+            variante.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
+        }
+    }
 }
 
 room {

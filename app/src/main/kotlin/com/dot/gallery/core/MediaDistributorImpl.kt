@@ -1484,6 +1484,10 @@ class MediaDistributorImpl @Inject constructor(
             isLoadingProgress = progress
         )
     }
+        /* PELLICULE 2026-11-28 : flux froid collecté par plusieurs écrans sur le thread principal :
+           la conversion Room -> MediaMetadata (une ligne par photo) s'y refaisait pour chaque
+           collecteur. Calcul unique, partagé, sur le pool d'E/S de appScope (profil du 2026-11-28). */
+        .shareIn(scope = appScope, started = sharingMethod, replay = 1)
 
     override fun locationBasedMedia(
         gpsLocationNameCity: String,

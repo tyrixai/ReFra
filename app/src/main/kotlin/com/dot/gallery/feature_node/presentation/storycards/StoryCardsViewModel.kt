@@ -8,6 +8,10 @@ package com.dot.gallery.feature_node.presentation.storycards
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+/* PELLICULE 2026-11-28 : tous les stateIn de ce ViewModel tournent sur Dispatchers.Default (porteeCalcul) :
+   leurs comparaisons de listes (MediaState.equals) et le calcul des cartes souvenirs bloquaient le
+   thread principal avec 5 000 photos (profil ProfileurThreadPrincipal du 2026-11-28) */
+import fr.tyrix.pellicule.perf.porteeCalcul
 import com.dot.gallery.R
 import com.dot.gallery.cloud.core.MemoryInfo
 import com.dot.gallery.cloud.core.ProviderRegistry
@@ -98,29 +102,29 @@ class StoryCardsViewModel @Inject constructor(
 
     private val timelineMediaState = distributor.timelineMediaFlow
         .stateIn(
-            viewModelScope,
+            porteeCalcul(),
             SharingStarted.WhileSubscribed(5_000),
             MediaState<Media.UriMedia>(),
         )
 
     private val timelineMedia = timelineMediaState
         .map { it.media }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(porteeCalcul(), SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val albumsState = distributor.albumsFlow.afterFirstContent()
 
     private val favoritesMedia = distributor.favoritesMediaFlow
         .afterFirstContent()
         .map { it.media }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(porteeCalcul(), SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val metadataFlow = repository.getMetadata()
         .afterFirstContent()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(porteeCalcul(), SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val topCategories = repository.getTopCategories(5)
         .afterFirstContent()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(porteeCalcul(), SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val storyCards: StateFlow<List<StoryCard>> = combine(
         configFlow,
@@ -157,7 +161,7 @@ class StoryCardsViewModel @Inject constructor(
             }
         }
         cards
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(porteeCalcul(), SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _cloudMemoryCards = MutableStateFlow<List<StoryCard>>(emptyList())
 
@@ -255,7 +259,7 @@ class StoryCardsViewModel @Inject constructor(
                 categoryId = cat.id
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(porteeCalcul(), SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val allCards: StateFlow<List<StoryCard>?> = combine(
         configFlow,
@@ -277,7 +281,7 @@ class StoryCardsViewModel @Inject constructor(
             }
         }
         merged
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }.stateIn(porteeCalcul(), SharingStarted.WhileSubscribed(5_000), null)
 
     private val _viewerSnapshot = MutableStateFlow<StoryViewerSnapshot?>(null)
     val viewerSnapshot = _viewerSnapshot.asStateFlow()

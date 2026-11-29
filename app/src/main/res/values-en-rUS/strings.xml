@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ReFra</string>
     <string name="app_name_gallery">Gallery</string>
     <string name="change_app_name">App name</string>
     <string name="change_app_name_summary">Change the app name shown on your launcher</string>
@@ -57,7 +56,7 @@
     <string name="open_externally">Open externally</string>
     <string name="no_map_app">No app available to show the location</string>
     <string name="app_dev">by %s</string>
-    <string name="app_dev_name">IacobIonut01</string>
+    <string name="app_dev_name">Tyrix</string>
     <string name="donate">Donate</string>
     <string name="github">Github</string>
     <string name="donate_button_cd">Donate Button</string>
@@ -439,7 +438,7 @@
     <string name="vault_notification_channel_name">Vault Operations</string>
     <string name="vault_notification_channel_description">Progress of encryption / decryption tasks</string>
     <string name="decrypt_vault">Decrypt Vault</string>
-    <string name="restore_vault_summary">The current vault and its content will be decrypted and restored.\nThis action will make your content accessible again in the ReFra.</string>
+    <string name="restore_vault_summary">The current vault and its content will be decrypted and restored.\nThis action will make your content accessible again in the Pellicule.</string>
     <string name="restore_vault_title">Confirm Decryption?</string>
     <string name="yes">Yes</string>
     <string name="vault_deletion_title">Confirm Deletion?</string>
@@ -822,11 +821,11 @@
     <string name="help_title">Help &amp; tips</string>
     <string name="help_summary">Tutorials, tips, and what\'s new</string>
     <string name="help_whats_new">What\'s new</string>
-    <string name="help_whats_new_subtitle">Discover the latest Gallery features</string>
+    <string name="help_whats_new_subtitle">Discover the latest Pellicule features</string>
     <string name="help_whats_new_in_version">What\'s new in v%s</string>
     <string name="help_explore_whats_new">Explore what\'s new</string>
     <string name="help_get_started">Get started</string>
-    <string name="help_make_most">Make the most of Gallery</string>
+    <string name="help_make_most">Make the most of Pellicule</string>
     <string name="help_explore_tips">Explore more tips</string>
     <string name="help_done">Done</string>
     <string name="help_open_settings">Open settings</string>
@@ -930,7 +929,7 @@
     <string name="backup_encrypt_header">Encryption</string>
     <string name="backup_restore_header">Choose what to restore</string>
     <string name="backup_restore">Restore</string>
-    <string name="backup_made_with_version">Created with ReFra %1$s</string>
+    <string name="backup_made_with_version">Created with Pellicule %1$s</string>
     <string name="backup_empty">This backup doesn\'t contain any restorable data.</string>
     <string name="backup_items_count">%1$d items</string>
     <string name="backup_pick_file_prompt">Choose a backup file to restore from.</string>
@@ -1430,7 +1429,7 @@
     <string name="setup_media_access_limited">Selected photos and videos</string>
     <string name="setup_permission_not_granted">Not granted</string>
     <string name="setup_permission_optional_not_granted">Optional · Not granted</string>
-    <string name="setup_reason_media_location_optional"><![CDATA[Optional. Allows ReFra to read GPS data embedded in photos and videos for the Map and location details. Your gallery still works if you skip it.]]></string>
+    <string name="setup_reason_media_location_optional"><![CDATA[Optional. Allows Pellicule to read GPS data embedded in photos and videos for the Map and location details. Your gallery still works if you skip it.]]></string>
     <string name="smart_scan_notification_channel">Smart Scan</string>
     <string name="smart_scan_notification_title">Scanning media</string>
     <string name="smart_scan_notification_stage_progress">%1$s · %2$d of %3$d · %4$d%% overall</string>
@@ -1449,7 +1448,7 @@
     <string name="album_delete_confirm_summary">All items in this album will be permanently deleted. This cannot be undone.</string>
     <string name="map_appearance_header">Map</string>
     <string name="map_appearance_title">Map appearance</string>
-    <string name="map_appearance_description">Choose whether maps follow ReFra’s appearance or always use bright or dark map colors.</string>
+    <string name="map_appearance_description">Choose whether maps follow Pellicule’s appearance or always use bright or dark map colors.</string>
     <string name="map_appearance_system">Follow app appearance</string>
     <string name="map_appearance_light">Light</string>
     <string name="map_appearance_dark">Dark</string>
@@ -1540,7 +1539,7 @@
     <string name="disable_smoothing_summary">Show crisp, square pixels when zooming instead of a blurry, smoothed image</string>
     <string name="disable_smoothing_description">When enabled, images are drawn with nearest-neighbor scaling so zooming into pixel art keeps clean, sharp pixels rather than blurring them. Leave it off for smooth scaling of photos.</string>
     <string name="remove_metadata">Remove metadata</string>
-    <string name="remove_metadata_warning">The original file will be replaced only after a lossless sanitized version is verified. If replacement fails, ReFra restores the original.</string>
+    <string name="remove_metadata_warning">The original file will be replaced only after a lossless sanitized version is verified. If replacement fails, Pellicule restores the original.</string>
     <string name="metadata_mode_location">Location only</string>
     <string name="metadata_mode_location_description">Removes coordinates, altitude, location names, directions, and GPS timestamps.</string>
     <string name="metadata_mode_privacy">Privacy related</string>
@@ -1895,7 +1894,7 @@
     <string name="cloud_net_wifi_blank_summary">No network — switching disabled</string>
     <string name="cloud_net_wifi_pick_none">Not set</string>
     <string name="change_app_logo">App logo</string>
-    <string name="change_app_logo_summary">Switch between the ReFra and classic Gallery launcher icon</string>
+    <string name="change_app_logo_summary">Switch between the Pellicule and classic Gallery launcher icon</string>
     <string name="app_logo_description">Choose the launcher icon used on your home screen and app drawer. The app will restart to apply the change.</string>
     <string name="setup_step_progress">Step %1$d of %2$d</string>
     <string name="setup_continue">Continue</string>
@@ -1903,12 +1902,12 @@
     <string name="setup_grant_permissions">Grant Permissions</string>
     <string name="setup_welcome_subtitle">Your private, on-device gallery</string>
     <string name="setup_permissions_title">Permissions</string>
-    <string name="setup_permissions_subtitle">ReFra only uses what it needs to show and manage your media. Tap a permission to learn why.</string>
+    <string name="setup_permissions_subtitle">Pellicule only uses what it needs to show and manage your media. Tap a permission to learn why.</string>
     <string name="setup_permission_used_for">Used for:</string>
     <string name="permission_local_network_title">Direct local network access</string>
-    <string name="setup_reason_local_network">Optional. Grant this only when ReFra connects directly to a server on your current network.</string>
+    <string name="setup_reason_local_network">Optional. Grant this only when Pellicule connects directly to a server on your current network.</string>
     <string name="local_network_permission_dialog_title">Allow direct local network access?</string>
-    <string name="local_network_permission_dialog_message">This server resolves to a device on your current local network. Android requires permission before ReFra can connect to it directly.</string>
+    <string name="local_network_permission_dialog_message">This server resolves to a device on your current local network. Android requires permission before Pellicule can connect to it directly.</string>
 <string name="local_network_permission_not_now">Not now</string>
     <string name="setup_reason_read_images"><![CDATA[Displaying your photos in the timeline, albums and viewer. Without this, the gallery stays empty.]]></string>
     <string name="setup_reason_read_videos"><![CDATA[Showing and playing your videos in the timeline, albums and viewer.]]></string>

@@ -946,6 +946,12 @@ fun <T : Media> MediaViewScreen(
         }
 
         LaunchedEffect(currentMedia?.id) {
+            /* PELLICULE 2026-11-25 : trace de l'ouverture (ou du passage) à un média dans la visionneuse */
+            currentMedia?.let { mediaAffiche ->
+                fr.tyrix.pellicule.debug.Trace.etape("VISIONNEUSE") {
+                    "média affiché id=${mediaAffiche.id} type=${mediaAffiche.mimeType}"
+                }
+            }
             currentMedia?.id?.let(onCurrentMediaChange)
             ensureMetadataAvailable(currentMedia, metadataState.value)
         }
@@ -1140,7 +1146,8 @@ fun <T : Media> MediaViewScreen(
         var visualSearchAllowVault by rememberVisualSearchAllowVault()
         var visualSearchConvertMode by rememberVisualSearchConvertMode()
         var visualSearchConvertFormat by rememberVisualSearchConvertFormat()
-        val visualSearchTargets = remember(context) { context.discoverVisualSearchTargets() }
+        /* PELLICULE 2026-11-28 : liste calculée hors du thread principal (cache préchauffé au démarrage) */
+        val visualSearchTargets by fr.tyrix.pellicule.perf.CiblesRechercheVisuelle.rememberCibles(context)
         val visualSearchTarget = remember(visualSearchTargets, visualSearchProviderPref) {
             resolveVisualSearchTarget(visualSearchTargets, visualSearchProviderPref)
         }
