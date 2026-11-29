@@ -8,6 +8,7 @@
  * Histo     :
  *   - 2026-11-28 v001 : création
  *   - 2026-11-28 v002 : variante Flow avec valeur initiale
+ *   - 2026-11-29 v003 : dispatcher de calcul remplaçable par les tests unitaires
  * ============================================================
  */
 
@@ -25,6 +26,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.dot.gallery.feature_node.domain.model.Media
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -41,7 +43,15 @@ import java.util.concurrent.ConcurrentHashMap
  * faisait sur le thread principal (gels de 300 ms relevés par DetecteurGel).
  */
 fun ViewModel.porteeCalcul(): CoroutineScope =
-    CoroutineScope(viewModelScope.coroutineContext + Dispatchers.Default)
+    CoroutineScope(viewModelScope.coroutineContext + dispatcheurCalcul)
+
+/**
+ * Dispatcher utilisé par [porteeCalcul]. Dispatchers.Default en production ; les tests unitaires
+ * y mettent leur TestDispatcher (sinon le travail part sur un vrai pool de threads que
+ * advanceUntilIdle ne contrôle pas), puis le remettent à Dispatchers.Default.
+ */
+@Volatile
+var dispatcheurCalcul: CoroutineDispatcher = Dispatchers.Default
 
 /**
  * Remplace `collectAsStateWithLifecycle()` pour les gros états (listes de médias) : la valeur reçue
