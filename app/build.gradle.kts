@@ -188,6 +188,13 @@ android {
     // support for `cmake_minimum_required(VERSION < 3.5)`, which breaks libde265/libheif scripts.
     ndkVersion = pinnedNdkVersion
 
+    /* PELLICULE 2026-11-29 : langue de l'appli choisie dans Paramètres Android → Applis → Pellicule → Langue
+       (Android 13+). La liste est générée depuis les dossiers res/values-xx ; langue par défaut déclarée
+       dans res/resources.properties. */
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     defaultConfig {
         /* PELLICULE 2026-11-25 : applicationId propre pour coexister avec Gallery/ReFra (namespace inchangé) */
         applicationId = "fr.tyrix.pellicule"
@@ -196,7 +203,7 @@ android {
         /* PELLICULE 2026-11-28 : version Pellicule = base amont 5.2.2 + suffixe p<révision>.
            52207 > 52201 (mise à jour acceptée) et < 52301 (la 5.2.3 de l'amont restera une mise à jour).
            À chaque nouvelle version : versionCode, versionName, assets/changelog/<versionCode>.md
-           et ChangeLog.kt (le test NouveautesCoherenceTest vérifie qu'ils concordent). */
+           (+ fr/ et es/) et ChangeLog.kt (le test NouveautesCoherenceTest vérifie qu'ils concordent). */
         versionCode = 52210
         versionName = "5.2.2-p10"
 

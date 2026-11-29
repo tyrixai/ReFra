@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-28
  * Histo     :
  *   - 2026-11-28 v001 : création
+ *   - 2026-11-29 v002 : traductions fr/es des fichiers What's new et des Nouveautés Pellicule
  * ============================================================
  */
 
@@ -71,6 +72,31 @@ class NouveautesCoherenceTest {
         assertTrue(ChangeLog.VERSION_COMPLETE.contains(ChangeLog.REVISION_COURANTE))
         assertTrue(ChangeLog.VERSION_COMPLETE.contains("commit ${ChangeLog.COMMIT}"))
         assertTrue("Commit vide", ChangeLog.COMMIT.isNotBlank())
+    }
+
+    @Test
+    fun `chaque fichier What's new Pellicule a sa traduction francaise et espagnole`() {
+        // Les fichiers Pellicule commencent à 5.2.2-p7 (52207) ; ceux de l'amont restent en anglais.
+        val fichiersPellicule = dossierChangelog.listFiles().orEmpty()
+            .filter { fichier -> (fichier.name.removeSuffix(".md").toIntOrNull() ?: 0) >= 52207 }
+        assertTrue("Aucun fichier What's new Pellicule trouvé", fichiersPellicule.isNotEmpty())
+        for (fichier in fichiersPellicule) {
+            val anglais = fichier.readText()
+            for (langue in listOf("fr", "es")) {
+                val traduction = File(dossierChangelog, "$langue/${fichier.name}")
+                assertTrue("Traduction $langue/${fichier.name} absente", traduction.isFile)
+                val enTete = anglais.substringBefore("\n## ")
+                assertEquals("En-tête différent dans $langue/${fichier.name}", enTete, traduction.readText().substringBefore("\n## "))
+            }
+        }
+    }
+
+    @Test
+    fun `chaque texte des Nouveautes Pellicule existe dans les trois langues`() {
+        val textes = ChangeLog.VERSIONS.flatMap { version -> listOf(version.titre) + version.changements }
+        for (texte in textes) {
+            assertTrue("Texte incomplet : $texte", texte.fr.isNotBlank() && texte.en.isNotBlank() && texte.es.isNotBlank())
+        }
     }
 
     /**

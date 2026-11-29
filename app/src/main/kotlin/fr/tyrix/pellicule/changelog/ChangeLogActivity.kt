@@ -8,6 +8,7 @@
  * Histo     :
  *   - 2026-11-25 v001 : création
  *   - 2026-11-28 v002 : version installée en tête de l'écran
+ *   - 2026-11-29 v003 : journal affiché dans la langue de l'appli (fr, en, es)
  * ============================================================
  */
 
@@ -40,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -119,11 +121,12 @@ private fun EcranChangeLog(onRetour: () -> Unit) {
 
 @Composable
 private fun CarteVersion(version: VersionPellicule) {
+    val langue = LocalConfiguration.current.locales[0].language
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    text = "${version.revision} · ${version.titre}",
+                    text = "${version.revision} · ${version.titre.dans(langue)}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
@@ -137,7 +140,7 @@ private fun CarteVersion(version: VersionPellicule) {
             }
             version.changements.forEach { changement ->
                 Text(
-                    text = "•  $changement",
+                    text = "•  ${changement.dans(langue)}",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

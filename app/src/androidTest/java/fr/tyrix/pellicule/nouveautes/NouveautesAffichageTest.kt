@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-28
  * Histo     :
  *   - 2026-11-28 v001 : création
+ *   - 2026-11-29 v002 : textes attendus dans la langue de l'appareil (fr, en, es)
  * ============================================================
  */
 
@@ -50,7 +51,12 @@ class NouveautesAffichageTest {
 
     private val contexte = InstrumentationRegistry.getInstrumentation().targetContext
     private val versionDeBase = BuildConfig.VERSION_NAME.removeSuffix("-debug").removeSuffix("-staging")
-    private val titreAttendu = "Nouveautés de Pellicule $versionDeBase"
+    private val langue = contexte.resources.configuration.locales[0].language
+    private val titreAttendu = when (langue) {
+        "fr" -> "Nouveautés de Pellicule $versionDeBase"
+        "es" -> "Novedades de Pellicule $versionDeBase"
+        else -> "What's new in Pellicule $versionDeBase"
+    }
 
     @Test
     fun le_fichier_whats_new_courant_est_charge() {
@@ -87,10 +93,11 @@ class NouveautesAffichageTest {
     fun l_ecran_nouveautes_pellicule_affiche_la_nouvelle_entree() {
         ActivityScenario.launch(ChangeLogActivity::class.java).use {
             val entree = ChangeLog.VERSIONS.first()
+            val titre = entree.titre.dans(langue)
             regleCompose.waitUntil(DELAI_AFFICHAGE_MS) {
-                regleCompose.onAllNodes(hasText(entree.titre, substring = true)).fetchSemanticsNodes().isNotEmpty()
+                regleCompose.onAllNodes(hasText(titre, substring = true)).fetchSemanticsNodes().isNotEmpty()
             }
-            regleCompose.onNodeWithText("${entree.revision} · ${entree.titre}").assertIsDisplayed()
+            regleCompose.onNodeWithText("${entree.revision} · $titre").assertIsDisplayed()
             regleCompose.onNodeWithText(ChangeLog.COMMIT, substring = true).assertIsDisplayed()
         }
     }

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ ============================================================
+ Fichier   : strings_pellicule.xml
+ Projet    : Pellicule (fork de IacobIonut01/Gallery)
+ Rôle      : Textes des écrans ajoutés par Pellicule — version française
+             (anglais par défaut dans values/, espagnol dans values-es-rES/)
+ Auteur    : Tyrix
+ Créé le   : 2026-11-25
+ Histo     :
+   - 2026-11-25 v001 : création
+   - 2026-11-25 v002 : mode léger, fluidité, journal des modifications
+   - 2026-11-29 v003 : traduit (fr ici, en par défaut, es) ; clés techniques seulement dans values/
+ ============================================================
+-->
+<resources>
+    <string name="pellicule_diag_titre">Diagnostic</string>
+    <string name="pellicule_diag_retour">Retour</string>
+    <string name="pellicule_diag_chargement">Collecte des informations…</string>
+
+    <string name="pellicule_diag_section_appli">Application</string>
+    <string name="pellicule_diag_version">Version</string>
+    <string name="pellicule_diag_date_build">Date de build</string>
+    <string name="pellicule_diag_type_build">Type de build</string>
+
+    <string name="pellicule_diag_section_bibliotheque">Bibliothèque</string>
+    <string name="pellicule_diag_nb_medias">Médias indexés (MediaStore)</string>
+    <string name="pellicule_diag_nb_albums">Albums</string>
+    <string name="pellicule_diag_inconnu">inconnu (permission absente)</string>
+
+    <string name="pellicule_diag_section_permissions">Permissions</string>
+    <string name="pellicule_diag_accordee">accordée</string>
+    <string name="pellicule_diag_refusee">refusée</string>
+
+    <string name="pellicule_diag_section_journaux">Journaux</string>
+    <string name="pellicule_diag_dernier_crash">Dernier crash</string>
+    <string name="pellicule_diag_aucun_crash">aucun</string>
+    <string name="pellicule_diag_taille_logs">Taille du dossier logs</string>
+    <string name="pellicule_diag_nb_fichiers">Fichiers Pellicule</string>
+
+    <string name="pellicule_diag_mode_debogage">Mode débogage</string>
+    <string name="pellicule_diag_mode_debogage_resume">Active les traces Pellicule (Logcat + fichier) dans un build release</string>
+    <string name="pellicule_diag_trace_toujours_debug">Traces toujours actives dans un build debug</string>
+    <string name="pellicule_diag_exporter">Exporter les journaux</string>
+    <string name="pellicule_diag_vider">Vider les journaux</string>
+    <string name="pellicule_diag_aucun_journal">Aucun journal à exporter</string>
+    <string name="pellicule_diag_journaux_vides">%1$d fichier(s) Pellicule supprimé(s)</string>
+
+    <string name="pellicule_diag_encore_appuis">Encore %1$d appui(s) pour le diagnostic</string>
+
+    <!-- 2026-11-25 v002 : mode léger, fluidité, journal des modifications -->
+    <string name="pellicule_mode_leger_titre">Mode léger</string>
+    <string name="pellicule_mode_leger_resume">Coupe le flou, l\'effet verre et les transitions partagées, et rend les animations instantanées. Recommandé sur les appareils modestes et les émulateurs.</string>
+    <string name="pellicule_mode_leger_actif">Activé (interface plus fluide)</string>
+    <string name="pellicule_mode_leger_inactif">Désactivé (tous les effets visuels)</string>
+
+    <string name="pellicule_diag_revision">Révision Pellicule</string>
+    <string name="pellicule_diag_commit">Commit git compilé</string>
+    <string name="pellicule_diag_section_fluidite">Fluidité (depuis le lancement)</string>
+    <string name="pellicule_diag_fluidite_vide">Aucune mesure : activez le mode débogage puis naviguez dans l\'appli.</string>
+    <string name="pellicule_diag_fluidite_ligne">%1$d images · %2$s %% saccadées · pire %3$s ms</string>
+    <string name="pellicule_diag_premiere_image">1re image %1$s ms</string>
+
+    <string name="pellicule_diag_vignettes_seules">Vignettes seules (expérience)</string>
+    <string name="pellicule_diag_vignettes_seules_resume">La grille n\'affiche que les vignettes déjà en cache : aucune photo originale n\'est lue. Défilez d\'abord une fois sans l\'option pour remplir le cache.</string>
+    <string name="pellicule_diag_compteur_fps">Compteur FPS à l\'écran (images/s et saccades, en haut à droite)</string>
+    <string name="pellicule_diag_strictmode">StrictMode (au prochain lancement) — à couper pour mesurer la fluidité</string>
+
+    <string name="pellicule_changelog_titre">Nouveautés Pellicule</string>
+    <string name="pellicule_changelog_base">Basé sur %1$s · révisions Pellicule, de la plus récente à la plus ancienne</string>
+    <string name="pellicule_changelog_bouton">Nouveautés Pellicule</string>
+    <string name="pellicule_changelog_version_installee">Version installée : %1$s</string>
+</resources>
+<!-- §==========§ FIN strings_pellicule.xml §==========§ -->

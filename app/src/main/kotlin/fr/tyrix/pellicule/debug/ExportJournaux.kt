@@ -7,6 +7,7 @@
  * Créé le   : 2026-11-25
  * Histo     :
  *   - 2026-11-25 v001 : création
+ *   - 2026-11-29 v002 : titre du sélecteur de partage traduit (ressource)
  * ============================================================
  */
 
@@ -84,7 +85,7 @@ object ExportJournaux {
             putExtra(Intent.EXTRA_SUBJECT, "Pellicule - journaux ${LocalDate.now()}")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        return Intent.createChooser(envoi, "Exporter les journaux Pellicule")
+        return Intent.createChooser(envoi, context.getString(R.string.pellicule_diag_exporter))
     }
 
     /**
