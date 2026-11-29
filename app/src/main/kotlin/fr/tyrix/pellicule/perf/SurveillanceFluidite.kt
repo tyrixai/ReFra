@@ -11,6 +11,8 @@
  *   - 2026-11-28 v003 : alimentation du compteur FPS superposé
  *   - 2026-11-28 v005 : alimente le détecteur de gel (écran affiché, premier plan)
  *   - 2026-11-28 v004 : journal hors ligne (JournalFluidite) et décomposition interface / envoi GPU / GPU
+ *   - 2026-11-29 v006 : initialisation sans appel Android (testable en JVM : AppLogTest passe par
+ *                       changementEcran) ; thread de mesure créé au premier branchement
  * ============================================================
  */
 
@@ -75,8 +77,10 @@ object SurveillanceFluidite {
     const val ECRAN_INCONNU = "inconnu"
     const val PERIODE_FPS_MS = 1_000L
 
-    private val threadMesures = HandlerThread("pellicule-fluidite").apply { start() }
-    private val gestionnaireMesures = Handler(threadMesures.looper)
+    /* PELLICULE 2026-11-29 : créés au premier usage (brancher), pas à l'initialisation de l'objet :
+       AppLog.setScreen → changementEcran ne doit toucher aucune API Android (tests unitaires JVM). */
+    private val threadMesures by lazy { HandlerThread("pellicule-fluidite").apply { start() } }
+    private val gestionnaireMesures by lazy { Handler(threadMesures.looper) }
 
     /** Mesure d'une image de la fenêtre courante. */
     private class Image(
@@ -89,7 +93,7 @@ object SurveillanceFluidite {
 
     /** Fenêtre courante (5 s) : images par écran. Accédée uniquement par threadMesures. */
     private val imagesFenetre = HashMap<String, MutableList<Image>>()
-    private var debutFenetreMs = SystemClock.uptimeMillis()
+    private var debutFenetreMs = 0L
 
     private val cumuls = ConcurrentHashMap<String, StatsEcran>()
 
@@ -107,7 +111,7 @@ object SurveillanceFluidite {
     /** Compteurs de la seconde en cours pour le compteur FPS (thread de mesure uniquement). */
     private var imagesSeconde = 0
     private var saccadesSeconde = 0
-    private var debutSecondeMs = SystemClock.uptimeMillis()
+    private var debutSecondeMs = 0L
 
     /** Bat chaque seconde : publie FPS et saccades au bandeau, même sans nouvelle image. */
     private val battementFps = object : Runnable {
@@ -156,7 +160,8 @@ object SurveillanceFluidite {
         val nouvelEcran = route?.substringBefore('?')?.substringBefore('/')?.ifBlank { null } ?: ECRAN_INCONNU
         if (nouvelEcran == ecranCourant) return
         ecranCourant = nouvelEcran
-        instantChangementEcranNs = SystemClock.elapsedRealtimeNanos()
+        /* PELLICULE 2026-11-29 : horloge monotone JVM (SystemClock n'existe pas en test unitaire) */
+        instantChangementEcranNs = System.nanoTime()
     }
 
     /** Copie des cumuls par écran, triée par nombre d'images (pour l'écran Diagnostic). */
@@ -184,6 +189,13 @@ object SurveillanceFluidite {
 
     private fun brancher(activity: Activity) {
         if (!(Trace.estActif || CompteurFps.actif) || ecouteurs.containsKey(activity)) return
+        /* PELLICULE 2026-11-29 : horloges des fenêtres posées sur le thread de mesure (FIFO : avant
+           la première image), au lieu de l'initialisation de l'objet. */
+        gestionnaireMesures.post {
+            val maintenantMs = SystemClock.uptimeMillis()
+            if (debutFenetreMs == 0L) debutFenetreMs = maintenantMs
+            if (debutSecondeMs == 0L) debutSecondeMs = maintenantMs
+        }
         if (CompteurFps.actif) {
             gestionnaireMesures.removeCallbacks(battementFps)
             gestionnaireMesures.postDelayed(battementFps, PERIODE_FPS_MS)
@@ -220,7 +232,7 @@ object SurveillanceFluidite {
         val changementNs = instantChangementEcranNs
         if (changementNs != 0L) {
             instantChangementEcranNs = 0L
-            premiereImageMs = (SystemClock.elapsedRealtimeNanos() - changementNs) / NANOS_PAR_MS
+            premiereImageMs = (System.nanoTime() - changementNs) / NANOS_PAR_MS
             Trace.etape(TAG_CHRONO) { "ouverture écran $ecran : ${formater(premiereImageMs)} ms (navigation → première image)" }
             JournalFluidite.ecrireEvenement(JournalFluidite.TYPE_OUVERTURE, ecran, premiereImageMs, ModeLeger.actif)
         }

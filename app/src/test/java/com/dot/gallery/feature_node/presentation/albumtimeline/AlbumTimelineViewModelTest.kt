@@ -9,6 +9,7 @@ import com.dot.gallery.core.MediaDistributor
 import com.dot.gallery.feature_node.domain.model.Media
 import com.dot.gallery.feature_node.domain.model.MediaState
 import com.dot.gallery.feature_node.presentation.util.MockedMediaDistributor
+import fr.tyrix.pellicule.perf.dispatcheurCalcul
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -37,12 +38,17 @@ class AlbumTimelineViewModelTest {
     private val stores = mutableListOf<ViewModelStore>()
 
     @Before
-    fun setMain() = Dispatchers.setMain(dispatcher)
+    fun setMain() {
+        Dispatchers.setMain(dispatcher)
+        /* PELLICULE 2026-11-29 : stateIn tourne sur porteeCalcul() (Dispatchers.Default en prod) */
+        dispatcheurCalcul = dispatcher
+    }
 
     @After
     fun tearDown() {
         stores.forEach { it.clear() }
         stores.clear()
+        dispatcheurCalcul = Dispatchers.Default
         Dispatchers.resetMain()
     }
 
