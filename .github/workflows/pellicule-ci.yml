@@ -1,0 +1,81 @@
+# ============================================================
+# Fichier   : .github/workflows/pellicule-ci.yml
+# Projet    : Pellicule (fork de IacobIonut01/Gallery, devenu ReFra)
+# Role      : Contrôle automatique de chaque PR vers pellicule/main :
+#             compilation debug arm64 (même variante que BAT\02_BUILD_DEBUG) + tests unitaires
+# Auteur    : Tyrix
+# Créé le   : 2026-11-29
+# Histo     :
+#   - 2026-11-29 v001 : création (inspiré des workflows amont 5.2.2 retirés à l'étape A)
+# ============================================================
+
+name: Pellicule CI
+
+on:
+  pull_request:
+    branches: [pellicule/main]
+  workflow_dispatch:
+
+concurrency:
+  group: pellicule-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build_debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Libérer de l'espace disque
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell || true
+
+      - name: Installer le NDK épinglé et CMake 3.31.6
+        run: |
+          NDK_VERSION="$(sed -n 's/^refra\.ndkVersion=//p' gradle.properties | head -n1)"
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMGR" "ndk;$NDK_VERSION" "cmake;3.31.6" > /dev/null
+          set -o pipefail
+          grep -Fqx "Pkg.Revision = $NDK_VERSION" "$ANDROID_HOME/ndk/$NDK_VERSION/source.properties"
+
+      - name: Réglages Gradle pour la CI
+        run: |
+          chmod +x ./gradlew
+          echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "org.gradle.workers.max=2" >> gradle.properties
+
+      # Les bibliothèques natives (libheif, x265, LibRaw...) sont compilées par Gradle
+      # avant CMake : c'est l'étape la plus longue.
+      - name: Compiler le debug arm64
+        run: ./gradlew --build-cache :app:assembleArm64-v8aNoMLDebug
+
+      - name: Tests unitaires
+        run: ./gradlew --build-cache :app:testArm64-v8aNoMLDebugUnitTest
+
+      - name: Rapports de tests
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: rapports-tests
+          path: app/build/reports/tests/
+
+      - name: APK debug
+        uses: actions/upload-artifact@v5
+        with:
+          name: pellicule-debug-arm64
+          path: app/build/outputs/apk*/**/*.apk
+          retention-days: 7
+
+# §==========§ FIN pellicule-ci.yml §==========§
