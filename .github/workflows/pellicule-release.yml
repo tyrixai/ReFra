@@ -1,0 +1,125 @@
+# ============================================================
+# Fichier   : .github/workflows/pellicule-release.yml
+# Projet    : Pellicule (fork de IacobIonut01/Gallery, devenu ReFra)
+# Role      : Publie une Release GitHub avec l'APK debug arm64 (même variante que la CI)
+#             - à la main : onglet Actions > Pellicule Release > Run workflow (tag à saisir)
+#             - automatiquement : au push d'un tag 5.2.2-p* (git push origin 5.2.2-p10)
+#             Si le tag n'existe pas encore, la release le crée sur le commit compilé.
+#             Si la release existe déjà, les APK sont remplacés (--clobber).
+# Auteur    : Tyrix
+# Créé le   : 2026-11-30
+# Histo     :
+#   - 2026-11-30 v001 : création
+# ============================================================
+
+name: Pellicule Release
+
+on:
+  push:
+    tags: ['5.2.2-p*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release (ex. 5.2.2-p10) ; vide = versionName de app/build.gradle.kts"
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pellicule-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Déterminer le tag
+        id: tag
+        env:
+          TAG_SAISI: ${{ inputs.tag }}
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ -n "$TAG_SAISI" ]; then
+            TAG="$TAG_SAISI"
+          else
+            TAG="$(sed -n 's/^ *versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n1)"
+          fi
+          # Garde-fou : uniquement chiffres, points, tirets, lettres (ex. 5.2.2-p10)
+          [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "::error::tag invalide : $TAG"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Release : $TAG sur ${GITHUB_SHA::8}"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Libérer de l'espace disque
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell || true
+
+      - name: Installer le NDK épinglé et CMake 3.31.6
+        run: |
+          NDK_VERSION="$(sed -n 's/^refra\.ndkVersion=//p' gradle.properties | head -n1)"
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMGR" "ndk;$NDK_VERSION" "cmake;3.31.6" > /dev/null
+          set -o pipefail
+          grep -Fqx "Pkg.Revision = $NDK_VERSION" "$ANDROID_HOME/ndk/$NDK_VERSION/source.properties"
+
+      - name: Réglages Gradle pour la CI
+        run: |
+          chmod +x ./gradlew
+          echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "org.gradle.workers.max=2" >> gradle.properties
+
+      # Même cache que pellicule-ci.yml (archives sources natives vérifiées par SHA-256)
+      - name: Cache des sources natives
+        uses: actions/cache@v4
+        with:
+          path: build/native-downloads
+          key: native-src-${{ hashFiles('scripts/native/**') }}
+          restore-keys: native-src-
+
+      - name: Compiler le debug arm64
+        run: ./gradlew --build-cache :app:assembleArm64-v8aNoMLDebug
+
+      - name: Renommer les APK
+        run: |
+          mkdir -p sortie
+          find app/build/outputs -name '*.apk' -print0 | while IFS= read -r -d '' apk; do
+            cp "$apk" "sortie/Pellicule-${{ steps.tag.outputs.tag }}-$(basename "$apk")"
+          done
+          ls -la sortie
+          [ -n "$(ls sortie)" ] || { echo "::error::aucun APK produit"; exit 1; }
+
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          {
+            echo "Pellicule **$TAG** - APK debug arm64-v8a (variante NoML), commit \`${GITHUB_SHA::8}\`."
+            echo
+            echo "- Signé avec la clé de debug : désinstaller d'abord une version signée autrement."
+            echo "- Historique des commits : voir \`LOG_COMMIT.md\`."
+          } > notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" sortie/*.apk --clobber
+          else
+            gh release create "$TAG" sortie/*.apk --target "$GITHUB_SHA" \
+              --title "Pellicule $TAG" --notes-file notes.md --prerelease
+          fi
+
+# §==========§ FIN pellicule-release.yml §==========§
